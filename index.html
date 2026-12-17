@@ -1054,6 +1054,118 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 /* 提示框移到底部導覽上方，不遮頂部資源列 */
 .toast{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px)}
 .toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ===== 結構改版：事件彈窗 + 招募名字條，九宮格吃滿剩餘高度 =====
+   390×844 預算：頂欄44 + 佈陣面板(九宮格約525=62%) + 招募條92(11%) + 底部56。
+   事件改彈窗不佔版面；招募只留名字+價格+兵種，省下的全給九宮格。 */
+.page[data-page="shop"]{gap:5px;overflow:hidden;padding-bottom:0}
+.page[data-page="shop"]>.roster-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:5px 7px}
+.roster-head{flex:0 0 auto;height:20px;flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:7px;line-height:1.25}
+.roster-head h2{font-size:14px;margin:0}
+.roster-head .rcount{font-size:11px}
+.roster-head .rfactions{font-size:11px;margin-left:auto}
+.roster-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:4px;margin-top:3px}
+.left-rail{order:1;flex:0 0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:none;gap:3px}
+.left-rail .rail-chip{height:20px;flex-direction:row;gap:1px;padding:0;font-size:10px;white-space:nowrap;border-radius:5px}
+.left-rail .rail-chip b{font-size:12.5px}
+.left-rail .rail-chip i{display:none}
+.ninegrid{order:2;flex:1 1 auto;min-height:0;width:100%;margin:0;gap:5px;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.ninecell{height:auto;min-height:0;border-radius:8px}
+.ninecell .vname{font-size:17px;top:6px;left:6px}
+.ninecell .vname.long{font-size:14px}
+.ninecell .typebox{top:6px;right:6px;padding:1px 8px}
+.ninecell .typebox b{font-size:11.5px}
+.ninecell .typebox i{font-size:13px}
+.ninecell .statbar{height:20px;line-height:20px;font-size:12px}
+.ninecell .unit .stars{top:32px;right:7px}
+.ninecell.locked{font-size:17px}
+.ninecell .portrait-wrap img{object-position:50% 6%}
+.bench-rail{order:3;flex:0 0 30px;height:30px;flex-direction:row;align-items:stretch;gap:5px}
+.bench-label{flex:0 0 48px;display:flex;align-items:center;justify-content:center;
+  writing-mode:horizontal-tb;letter-spacing:0;font-size:10.5px;line-height:1.2;padding:0;border-radius:5px}
+#shop-bench{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:30px;gap:4px}
+#shop-bench .rostercell{height:30px;border-radius:6px}
+.bond-line{flex:0 0 auto;height:18px;margin-top:4px;align-items:center;gap:5px}
+.bond-line .line-label{flex-basis:30px;font-size:10px;padding:0}
+.bond-chips{flex-wrap:nowrap;overflow:hidden;max-height:18px;gap:3px}
+.bond-chip2{font-size:9.5px;padding:0 7px;white-space:nowrap;line-height:1.7}
+
+/* 招募底部小條：只顯示名字（+價格、兵種小字），無人像 */
+.shop-panel{flex:0 0 auto;padding:5px 7px}
+.shop-head{display:none}
+.shop{width:100%;margin:0;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shopcard{height:48px;min-height:48px;padding:2px 7px;display:flex;flex-direction:column;
+  justify-content:center;align-items:stretch;text-align:left;gap:1px;overflow:hidden;border-radius:8px}
+.shopcard:hover{transform:none}
+.shop-name-row{display:flex;align-items:center;gap:4px;min-width:0;line-height:1.15}
+.shopcard .name{font-size:17px;font-weight:900;line-height:1.15;margin:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shopcard .name.long{font-size:14.5px}
+.shopcard.f-魏 .name{color:var(--wei)}.shopcard.f-蜀 .name{color:var(--shu)}
+.shopcard.f-吳 .name{color:var(--wu)}.shopcard.f-群 .name{color:var(--qun)}
+.shopcard .rec-badge{position:static;flex:0 0 auto;margin-left:auto;font-size:9.5px;
+  letter-spacing:0;padding:1px 6px;line-height:1.5}
+.shop-sub{display:flex;align-items:center;gap:4px;min-width:0;font-size:10.5px;
+  color:var(--muted);white-space:nowrap;line-height:1.3}
+.shop-sub .fdot{flex:0 0 auto;margin:0}
+.shop-sub .type-tag{flex:0 0 auto;font-weight:900;color:var(--text);
+  border:1px solid var(--line);border-radius:99px;padding:0 5px;background:rgba(255,255,255,.55);line-height:1.5}
+.shop-sub .rel-tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  font-size:9px;padding:0 4px;line-height:1.6}
+.shop-sub .price{flex:0 0 auto;margin-left:auto;font-size:12.5px;font-weight:900;color:#8a6a1c}
+.shop-sub .price.cant{color:var(--bad)}
+.shopcard.sold{height:48px;min-height:48px;align-items:center;justify-content:center}
+.shopcard.sold .name{font-size:13px;color:var(--muted)}
+.shop-actions{margin-top:4px;gap:5px;flex-wrap:nowrap}
+.shop-actions .btn{flex:1;min-height:30px;height:30px;padding:2px;font-size:12px;white-space:nowrap}
+
+/* 雞肋事件彈窗：覆蓋全屏，不佔佈陣版面；金錢與選項花費一目了然 */
+#event-overlay{z-index:70;padding:14px}
+.event-sheet{width:min(430px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;
+  padding:16px 16px 14px;border-radius:16px;border:1.5px solid var(--red);
+  background:linear-gradient(180deg,#fdf6e0,#f6ead0 60%,#efdfba);color:var(--text);
+  box-shadow:var(--shadow),inset 0 0 60px rgba(160,125,70,.18)}
+.event-head{display:flex;align-items:center;gap:10px}
+.event-seal{flex:0 0 auto;background:var(--red);color:#fff7e8;border-radius:7px;
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.event-kicker{font-size:11px;letter-spacing:.28em;color:var(--red2);font-weight:700}
+#event-panel h2{display:block;font-size:23px;line-height:1.25;margin:1px 0 0;color:var(--ink);letter-spacing:.06em}
+#event-panel .event-text{display:block;font-size:14.5px;line-height:1.65;color:var(--text);
+  margin:10px 0 0;white-space:normal}
+.event-gold{display:flex;align-items:center;gap:8px;margin-top:12px;padding:7px 14px;
+  background:linear-gradient(180deg,#26302a,#161d19);border:1px solid rgba(201,162,75,.8);
+  border-radius:12px;color:#cfc0a0;font-size:13px}
+.event-gold .event-gold-num{font-size:27px;font-weight:900;line-height:1.15;color:var(--gold2)}
+.event-gold .coin-lg{width:1.3em;height:1.3em;vertical-align:-.3em}
+.event-gold .event-stats{margin-left:auto;font-size:12px;white-space:nowrap}
+#event-panel.pending .event-choices{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+#event-panel.pending .choice-btn{display:block;width:100%;text-align:left;min-height:54px;
+  padding:9px 12px;border-radius:11px;line-height:1.35;overflow:visible}
+#event-panel.pending .choice-btn>span{display:block;white-space:normal;overflow:visible;text-overflow:clip}
+#event-panel.pending .choice-btn span{display:inline}
+#event-panel.pending .choice-btn .choice-top{display:flex;align-items:center;gap:8px}
+#event-panel.pending .choice-btn b{flex:1 1 auto;min-width:0;font-size:16px;line-height:1.3;white-space:normal}
+.choice-cost{flex:0 0 auto;font-size:12.5px;font-weight:900;color:#8a6a1c;
+  border:1px solid var(--gold);background:#fdf3d3;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.choice-cost.free{color:var(--teal);border-color:rgba(46,111,99,.55);background:rgba(46,111,99,.10)}
+.choice-cost.cant{color:#fff3e2;border-color:var(--red2);background:var(--red2)}
+#event-panel.pending .choice-btn .choice-desc{display:block;font-size:12.5px;color:var(--muted);
+  margin-top:2px;white-space:normal;line-height:1.45}
+#event-panel.pending .choice-btn:disabled{opacity:.48;filter:grayscale(.55);cursor:not-allowed}
+
+/* 矮螢幕再壓細條，九宮格優先 */
+@media (max-height:680px){
+  .shopcard,.shopcard.sold{height:44px;min-height:44px}
+  .shop-actions .btn{min-height:28px;height:28px}
+  .bench-rail{flex-basis:26px;height:26px}
+  #shop-bench{grid-auto-rows:26px}
+  #shop-bench .rostercell{height:26px}
+  .bond-line{display:none}
+  .left-rail .rail-chip{height:18px}
+  .roster-head{height:18px}
+}
 </style>
 </head>
 <body>
@@ -1112,7 +1224,6 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
     </main>
 
     <section class="page" data-page="shop" aria-label="招募">
-      <section class="panel event-card" id="event-panel"></section>
 
       <section class="panel roster-panel" aria-label="我軍陣容">
         <div class="roster-head">
@@ -1128,8 +1239,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
         <div class="bond-line"><span class="line-label">羈絆</span><div class="bond-chips" id="shop-bonds"></div></div>
       </section>
 
-      <section class="panel shop-panel">
-        <div class="shop-head"><h2>招募</h2></div>
+      <section class="panel shop-panel" aria-label="招募候選">
         <div class="shop" id="shop"></div>
         <div class="shop-actions">
           <button class="btn" id="btn-refresh">刷新 <span class="coin" aria-hidden="true"></span>2</button>
@@ -1201,7 +1311,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       <li><b>羈絆連攜</b>：五虎將、四都督、五子良將、河北四柱、桃園結義、臥龍鳳雛……張郃同時算五子與河北，一人占兩羈絆。</li>
       <li><b>三合一升階</b>：三張同名同階自動合成，屬性大漲。胡牌瞬間就是翻盤點。</li>
       <li><b>金幣經濟</b>：召喚、刷新、開格子、升級都要金幣；回收不用卡換金幣；每存 10 金幣下回合 +1 利息（上限 +5）。</li>
-      <li><b>民心與士氣</b>：民心越高名將越易來投；士氣影響全軍攻擊。雞肋事件三選一，賭輸了也無懲罰。</li>
+      <li><b>民心與士氣</b>：民心越高名將越易來投；士氣影響全軍攻擊。雞肋事件以彈窗三選一，彈窗會顯示目前金錢與每個選項花費，賭輸了也無懲罰；有些事件能給本戰兵種加成、裝備或武將。</li>
       <li><b>天氣</b>：東風利弓謀、暴雨鈍弓箭、濃霧利突襲、飛雪耗體力，出征前先看天。</li>
       <li><b>稀有度</b>：白（凡將）→綠（良將）→藍（名將）→紫（驍將）→橙（絕品），看卡框顏色、名字顏色與人像底色即可分辨；名字直書左上，右上小標是階級與兵種，卡底細條是攻／體，人像臉部不被遮擋。</li>
       <li><b>打擊感</b>：九兵種各有招式特效與音效——刀橫斬、槍突刺、弓箭飛行、謀火雷轟擊、盾格擋火花、禁殘影護衛、方綠光治療、象踐踏震地、突衝鋒殘影。音樂為古琴、簫與輕鼓的古風循環，開戰自動加速加鼓；震屏預設關閉，可在上方開啟。</li>
@@ -1228,6 +1338,10 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       <button class="btn" id="btn-endless" style="display:none">繼續無盡征戰</button>
     </div>
   </div>
+</div>
+
+<div class="overlay" id="event-overlay" role="dialog" aria-modal="true" aria-label="雞肋事件">
+  <section class="panel event-card event-sheet" id="event-panel"></section>
 </div>
 
 <div class="toast" id="toast" role="status"></div>
@@ -1437,7 +1551,76 @@ var EVENTS = [
  {title:"孩童獻果", text:"路邊孩童捧著野果，怯生生地遞上來。", choices:[
    {label:"欣然收下並回禮", desc:"花🪙1，民心+10", cost:1, fx:{minxin:10}},
    {label:"摸摸孩子的頭", desc:"民心+5，士氣+5", fx:{minxin:5,shiqi:5}},
-   {label:"分給親兵", desc:"士氣+7", fx:{shiqi:7}}]}
+   {label:"分給親兵", desc:"士氣+7", fx:{shiqi:7}}]},
+ {title:"臥龍崗訪賢", text:"隆中草廬前松風陣陣，童子說先生正在午睡，門外雪泥鴻爪。", choices:[
+   {label:"三顧茅廬", desc:"花🪙4，隨機一位武將入備戰區", cost:4, fx:{freeGeneral:1}},
+   {label:"請教奇謀", desc:"花🪙2，本戰謀士攻擊+25%", cost:2, fx:{buffType:"謀",buffMult:1.25}},
+   {label:"靜候佳音", desc:"民心+5，士氣+5", fx:{minxin:5,shiqi:5}}]},
+ {title:"赤壁借東風", text:"江面霧氣未散，軍師登壇作法，只待東風一起，火船便可順流而下。", choices:[
+   {label:"火攻奇謀", desc:"花🪙3，本戰謀士攻擊+30%", cost:3, fx:{buffType:"謀",buffMult:1.3}},
+   {label:"祭風台祈風", desc:"花🪙2，本戰弓兵攻擊+25%", cost:2, fx:{buffType:"弓",buffMult:1.25}},
+   {label:"觀天象定心", desc:"士氣+8", fx:{shiqi:8}}]},
+ {title:"長坂坡斷橋", text:"當陽橋頭塵土蔽天，一員虎將橫矛立馬，喝聲如雷，追兵不敢近前。", choices:[
+   {label:"鐵騎斷後", desc:"花🪙2，本戰突騎攻擊+30%", cost:2, fx:{buffType:"突",buffMult:1.3}},
+   {label:"激勵三軍", desc:"士氣+12", fx:{shiqi:12}},
+   {label:"收攏殘兵", desc:"主公體力+1，民心+4", fx:{hp:1,minxin:4}}]},
+ {title:"華容道義釋", text:"泥濘小道上敗軍狼狽而至，念及舊恩，放與不放，只在一念之間。", choices:[
+   {label:"義釋敗將", desc:"民心+14，士氣-4", fx:{minxin:14,shiqi:-4}},
+   {label:"搜繳軍械", desc:"花🪙3，隨機得一件裝備", cost:3, fx:{equip:1}},
+   {label:"趁勢追擊", desc:"🪙+4，士氣+6", fx:{gold:4,shiqi:6}}]},
+ {title:"官渡糧倉", text:"烏巢糧草堆積如山，守軍卻在飲酒作樂，夜色正濃，風高物燥。", choices:[
+   {label:"屯糧待戰", desc:"花🪙3，下回合收入+6", cost:3, fx:{nextIncome:6}},
+   {label:"派兵護糧", desc:"本戰盾兵攻擊+25%，士氣+4", fx:{buffType:"盾",buffMult:1.25,shiqi:4}},
+   {label:"就地徵糧", desc:"🪙+6，民心-6", fx:{gold:6,minxin:-6}}]},
+ {title:"江東水師", text:"樓船蔽江，櫓聲如雷，水軍都督正在江心操練陣法，旌旗獵獵。", choices:[
+   {label:"求購羽扇", desc:"花🪙4，得裝備「羽扇」", cost:4, fx:{equipName:"羽扇"}},
+   {label:"觀摩水戰", desc:"本戰弓兵攻擊+20%，士氣+6", fx:{buffType:"弓",buffMult:1.2,shiqi:6}},
+   {label:"宴請都督", desc:"花🪙2，民心+10，士氣+8", cost:2, fx:{minxin:10,shiqi:8}}]},
+ {title:"南蠻象陣", text:"密林深處傳來象鳴，藤甲兵列陣而出，象背上銅鈴叮噹，聲勢驚人。", choices:[
+   {label:"招攬象兵", desc:"花🪙3，一位象兵武將入備戰區", cost:3, fx:{freeType:"象"}},
+   {label:"學習馴象", desc:"本戰象兵攻擊+30%", fx:{buffType:"象",buffMult:1.3}},
+   {label:"以禮相待", desc:"民心+8，🪙+2", fx:{minxin:8,gold:2}}]},
+ {title:"西涼鐵騎", text:"黃沙古道上馬蹄聲如雷，西涼健兒縱馬而來，彎刀映著落日寒光。", choices:[
+   {label:"招募鐵騎", desc:"花🪙4，一位突騎武將入備戰區", cost:4, fx:{freeType:"突"}},
+   {label:"購置戰馬", desc:"花🪙3，得裝備「戰馬」", cost:3, fx:{equipName:"戰馬"}},
+   {label:"校場演武", desc:"士氣+10，民心+4", fx:{shiqi:10,minxin:4}}]},
+ {title:"荊州借地", text:"荊州沃野千里，糧草豐足，借與不借，牽動天下大勢，幕僚爭論不休。", choices:[
+   {label:"據地徵稅", desc:"🪙+5，民心-4", fx:{gold:5,minxin:-4}},
+   {label:"安撫百姓", desc:"花🪙2，民心+12", cost:2, fx:{minxin:12}},
+   {label:"屯田積穀", desc:"下回合收入+4，民心+4", fx:{nextIncome:4,minxin:4}}]},
+ {title:"五丈原秋風", text:"秋風蕭瑟，星落原野，帳中燈火搖曳，軍師的羽扇停在半空。", choices:[
+   {label:"親自巡營", desc:"主公體力+2", fx:{hp:2}},
+   {label:"研讀兵書", desc:"花🪙2，本戰謀士攻擊+25%", cost:2, fx:{buffType:"謀",buffMult:1.25}},
+   {label:"撫慰三軍", desc:"士氣+14", fx:{shiqi:14}}]},
+ {title:"逍遙津夜襲", text:"月黑風高，敵營燈火稀疏，八百壯士已銜枚待命，只等一聲令下。", choices:[
+   {label:"夜襲敵營", desc:"五成繳獲🪙8、士氣+8，失敗也無妨", gamble:{p:0.5, win:{gold:8,shiqi:8}, winText:"夜襲大捷，繳獲滿營！", loseText:"敵軍早有防備，壯士全身而退。"}},
+   {label:"謹慎佈防", desc:"本戰盾兵攻擊+25%", fx:{buffType:"盾",buffMult:1.25}},
+   {label:"犒賞壯士", desc:"花🪙2，士氣+14", cost:2, fx:{shiqi:14}}]},
+ {title:"白帝城託孤", text:"江聲嗚咽，病榻之前君臣相對無言，一句託孤，重逾千鈞。", choices:[
+   {label:"鞠躬盡瘁", desc:"民心+16", fx:{minxin:16}},
+   {label:"延醫診治", desc:"花🪙3，主公體力+2，士氣+8", cost:3, fx:{hp:2,shiqi:8}},
+   {label:"整軍經武", desc:"本戰刀兵攻擊+25%", fx:{buffType:"刀",buffMult:1.25}}]},
+ {title:"洛陽市集", text:"洛陽市集人聲鼎沸，胡商的攤位上擺著兵書、寶劍與西域香料。", choices:[
+   {label:"買下兵書", desc:"花🪙5，得裝備「兵書」", cost:5, fx:{equipName:"兵書"}},
+   {label:"淘選利劍", desc:"花🪙3，得裝備「利劍」", cost:3, fx:{equipName:"利劍"}},
+   {label:"巡視市集", desc:"民心+8，🪙+1", fx:{minxin:8,gold:1}}]},
+ {title:"驛站快馬", text:"驛站馬蹄聲急，八百里加急文書送到，天下賢才的消息都在裡頭。", choices:[
+   {label:"廣發招賢榜", desc:"花🪙1，免費刷新招募候選，士氣+4", cost:1, fx:{refresh:1,shiqi:4}},
+   {label:"傳檄天下", desc:"士氣+10，民心+6", fx:{shiqi:10,minxin:6}},
+   {label:"驛站休整", desc:"主公體力+1", fx:{hp:1}}]},
+ {title:"神醫過境", text:"一位背著藥箱的老者路過軍營，望聞問切之間，傷兵的氣色便好了大半。", choices:[
+   {label:"請神醫診治", desc:"花🪙3，主公體力+3", cost:3, fx:{hp:3}},
+   {label:"學習醫術", desc:"花🪙2，本戰方士攻療+30%", cost:2, fx:{buffType:"方",buffMult:1.3}},
+   {label:"贈藥於民", desc:"民心+12", fx:{minxin:12}}]},
+ {title:"許昌禁衛", text:"禁軍校場上甲冑鮮明，虎衛軍列陣如山，護衛中軍的本事天下聞名。", choices:[
+   {label:"招募禁衛", desc:"花🪙3，一位禁衛武將入備戰區", cost:3, fx:{freeType:"禁"}},
+   {label:"操練護衛", desc:"本戰禁衛攻擊+25%", fx:{buffType:"禁",buffMult:1.25}},
+   {label:"巡城安民", desc:"民心+8，士氣+4", fx:{minxin:8,shiqi:4}}]},
+ {title:"街亭山道", text:"街亭山道狹窄，兩側高山夾峙，守將正在山上紮營，軍師眉頭緊鎖。", choices:[
+   {label:"當道下寨", desc:"本戰槍兵攻擊+25%，士氣+4", fx:{buffType:"槍",buffMult:1.25,shiqi:4}},
+   {label:"搶修水源", desc:"花🪙2，士氣+12", cost:2, fx:{shiqi:12}},
+   {label:"派斥候探路", desc:"🪙+2，民心+4", fx:{gold:2,minxin:4}}]}
+
 ];
 
 /* ================= 狀態 ================= */
@@ -1450,7 +1633,7 @@ function newState(mode, diff){
     board:new Array(9).fill(null), bench:new Array(8).fill(null),
     unlocked:[true,true,true,true,false,true,false,true,false],
     shop:[], shopLocked:false, equips:[], selected:null,
-    enemy:[], enemyName:"", weather:WEATHERS[0], event:null, eventDone:"",
+    enemy:[], enemyName:"", weather:WEATHERS[0], event:null, eventDone:"", eventBuff:null, lastEventTitle:"",
     phase:"prep", speed:1, skip:false, collection:{}, merges:0, bondSeen:false,
     quests:{win3:{prog:0,goal:3,reward:"🪙8",claimed:false,label:"勝三場"},
             merge1:{prog:0,goal:1,reward:"隨機裝備",claimed:false,label:"合成升階一次"},
@@ -1850,6 +2033,7 @@ function renderSynergy(){
     html+='<span class="syn-chip bond'+(x.tier?" on":"")+'" title="'+x.bond.members.join("、")+"："+x.bond.desc+'">'
       +x.bond.name+" "+x.have+"/"+x.bond.members.length+(x.tier?" ✓":"")+'</span>';
   });
+  if(S.eventBuff) html+='<span class="syn-chip on">事件加成：'+S.eventBuff.type+"兵攻擊+"+Math.round((S.eventBuff.mult-1)*100)+'%（本戰）</span>';
   $("synergy-box").innerHTML=html;
   if(syn.bonds.some(function(x){return x.tier>0;}) && !S.bondSeen){ S.bondSeen=true; S.quests.bond1.prog=1; }
   S.quests.deploy6.prog=Math.max(S.quests.deploy6.prog, units.length);
@@ -1976,6 +2160,7 @@ function renderShop(){
     if(S.gold<GENERALS[S.shop[i]].cost) return;
     if(info.score>bestScore){ bestScore=info.score; best=i; }
   });
+  /* 招募小條：只留名字 + 價格 + 兵種小字，空間全給九宮格 */
   $("shop").innerHTML=S.shop.map(function(id,i){
     if(id===null) return '<div class="shopcard sold"><div class="name">已招募</div></div>';
     var g=GENERALS[id], st=baseStats(g,1), rar=RARITY[g.cost], info=infos[i];
@@ -1984,16 +2169,16 @@ function renderShop(){
     if(afford && info.score>=62) badge='<span class="rec-badge hot">強推</span>';
     else if(i===best) badge='<span class="rec-badge">推薦</span>';
     var relText=info.tags.map(function(x){ return x.t; }).join("，");
+    var showTag=null;
+    info.tags.forEach(function(x){ if(!showTag && (x.cls==="hot"||x.cls==="warm")) showTag=x; });
     return '<button class="shopcard f-'+g.faction+" "+rar.cls+(badge?" recommended":"")+'" data-shop="'+i
-      +'" aria-label="招募'+g.name+'，'+rar.name+"色"+rar.label+'，'+g.cost+'金幣'+(badge?"，推薦":"")+"。與我軍關係："+relText+'">'
-      +'<span class="portrait-wrap">'+portraitSVG(g,"shop"+i)
-      +badge
-      +'<span class="typebox"><b>'+g.cost+'</b><i>'+g.type+'</i></span>'
-      +'<span class="statbar">攻'+st.atk+' 體'+st.hp+'</span></span>'
-      +'<div class="shop-foot"><span class="name">'+g.name+'</span>'
+      +'" aria-label="招募'+g.name+'，'+g.faction+"・"+g.cost+g.type+'，'+rar.name+"色"+rar.label+'，攻'+st.atk+'體'+st.hp+'，價格'+g.cost+'金幣'+(badge?"，推薦":"")+"。與我軍關係："+relText+'">'
+      +'<span class="shop-name-row"><span class="name'+(g.name.length>=4?" long":"")+'">'+g.name+'</span>'+badge+'</span>'
+      +'<span class="shop-sub">'
+      +'<span class="type-tag">'+g.cost+g.type+'</span>'
+      +(showTag?'<span class="rel-tag '+showTag.cls+'">'+showTag.t+'</span>':"")
       +'<span class="price'+(afford?"":" cant")+'">'+COIN_HTML+g.cost+'</span>'
-      +(info.tags.length?'<span class="rel-tag '+info.tags[0].cls+'">'+info.tags[0].t+'</span>':"")
-      +'</div></button>';
+      +'</span></button>';
   }).join("");
   $("shop").querySelectorAll("[data-shop]").forEach(function(el){
     el.addEventListener("click", function(){ buyGeneral(parseInt(el.getAttribute("data-shop"),10)); });
@@ -2068,19 +2253,44 @@ function renderQuests(){
     el.addEventListener("click", function(){ claimQuest(el.getAttribute("data-quest")); });
   });
 }
+function pickEvent(){
+  var pool=EVENTS.filter(function(e){ return e.title!==S.lastEventTitle; });
+  var ev=pick(pool.length?pool:EVENTS);
+  S.lastEventTitle=ev.title;
+  return ev;
+}
 function renderEvent(){
-  var panel=$("event-panel");
-  panel.className="panel event-card "+(S.event?"pending":"done");
+  var panel=$("event-panel"), overlay=$("event-overlay");
+  panel.className="panel event-card event-sheet "+(S.event?"pending":"done");
   if(S.event){
-    panel.innerHTML="<div class='event-line'><h2>雞肋事件 · "+esc(S.event.title)+"</h2><p class='sub'>"+esc(S.event.text)+"</p></div>"
+    overlay.className="overlay show";
+    panel.innerHTML='<div class="event-head"><span class="event-seal calli" aria-hidden="true">事</span>'
+      +'<div><div class="event-kicker">雞肋事件 · 第 '+S.round+' 回合</div>'
+      +'<h2 class="calli">'+esc(S.event.title)+'</h2></div></div>'
+      +'<p class="event-text">'+esc(S.event.text)+'</p>'
+      +'<div class="event-gold"><span>目前金錢</span>'
+      +'<span class="event-gold-num">'+COIN_LG_HTML+S.gold+'</span>'
+      +'<span class="event-stats">❤ '+Math.max(0,S.hp)+' · 民心 '+Math.round(S.minxin)+' · 士氣 '+Math.round(S.shiqi)+'</span></div>'
       +'<div class="event-choices">'+S.event.choices.map(function(c,i){
         var afford=!c.cost || S.gold>=c.cost;
-        return '<button class="choice-btn" data-choice="'+i+'" '+(afford?"":"disabled")+'><b>'+esc(c.label)+'</b><span>'+esc(c.desc)+(afford?"":"（不足）")+'</span></button>';
+        var costPill = !c.cost ? '<span class="choice-cost free">免費</span>'
+          : afford ? '<span class="choice-cost">花 '+COIN_HTML+c.cost+'</span>'
+          : '<span class="choice-cost cant">金錢不足 · 需 '+COIN_HTML+c.cost+'</span>';
+        var desc=String(c.desc).replace(/^花🪙\d+[，、]/,"");
+        return '<button class="choice-btn" data-choice="'+i+'" '+(afford?"":"disabled")
+          +' aria-label="'+esc(c.label)+'，'+esc(String(c.desc).replace(/🪙/g,"金幣"))+(afford?"":"，金錢不足")+'">'
+          +'<span class="choice-top"><b>'+esc(c.label)+'</b>'+costPill+'</span>'
+          +'<span class="choice-desc">'+esc(desc)+(afford?"":"（金錢不足，選不了）")+'</span></button>';
       }).join("")+"</div>";
     panel.querySelectorAll("[data-choice]").forEach(function(el){
       el.addEventListener("click", function(){ chooseEvent(parseInt(el.getAttribute("data-choice"),10)); });
     });
+    if(!panel.contains(document.activeElement)){
+      var first=panel.querySelector("[data-choice]:not([disabled])");
+      if(first) first.focus({preventScroll:true});
+    }
   } else {
+    overlay.className="overlay";
     panel.innerHTML="";
   }
 }
@@ -2176,6 +2386,16 @@ function applyFx(fx){
   if(fx.hp) S.hp=Math.min(30,S.hp+fx.hp);
   if(fx.nextIncome) S.nextIncome+=fx.nextIncome;
   if(fx.equip) giveEquip();
+  if(fx.equipName) giveEquip(fx.equipName);
+  if(fx.buffType) S.eventBuff={type:fx.buffType, mult:fx.buffMult||1.25};
+  if(fx.refresh && !S.shopLocked) S.shop=[rollGeneralId(),rollGeneralId(),rollGeneralId()];
+  if(fx.freeType){
+    if(firstEmptyBench()>=0){
+      var cand=GENERALS.filter(function(g){ return g.type===fx.freeType; });
+      var gid=pick(cand).id; addToBench(makeUnit(gid,1));
+      toast(GENERALS[gid].name+" 慕名來投！");
+    } else { S.gold+=3; toast("備戰區已滿，賢才留下🪙3盤纏"); }
+  }
   if(fx.freeGeneral){
     if(firstEmptyBench()>=0){ var id=rollGeneralId(); addToBench(makeUnit(id,1)); toast(GENERALS[id].name+" 慕名來投！"); }
     else { S.gold+=3; toast("備戰區已滿，賢才留下🪙3盤纏"); }
@@ -2194,6 +2414,8 @@ function chooseEvent(i){
   S.eventDone=S.event.title+"："+resultText;
   S.event=null;
   renderAll();
+  var special=c.fx && (c.fx.equip || c.fx.equipName || c.fx.freeGeneral || c.fx.freeType);
+  if(!special) toast(S.eventDone);
 }
 function onBenchCell(i){
   if(S.phase!=="prep") return;
@@ -2299,6 +2521,7 @@ function battleClone(board, side){
     }
     if(side==="player"){
       atk*=0.9+S.shiqi/500;
+      if(S.eventBuff && g.type===S.eventBuff.type) atk*=S.eventBuff.mult;
       if(S.mode==="three"){
         var rule=THREE_RULES[(S.round-1)%3];
         if(rule.types.indexOf(g.type)>=0){ if(rule.mult) atk*=rule.mult; if(rule.hpMult) hp*=rule.hpMult; }
@@ -2789,6 +3012,7 @@ async function runBattle(){
 }
 
 function finishBattle(win, pAliveCount, eAliveCount){
+  S.eventBuff=null;
   S.phase="result"; document.body.classList.remove("battling");
   $("btn-speed").style.display="none"; $("btn-skip").style.display="none";
   var msg="";
@@ -2857,7 +3081,7 @@ function nextRound(){
   S.nextIncome=0;
   S.round++; S.gold+=income;
   S.weather=pick(WEATHERS);
-  S.event=pick(EVENTS); S.eventDone="";
+  S.event=pickEvent(); S.eventDone="";
   S.selected=null; S.phase="prep";
   genEnemy();
   if(!S.shopLocked) S.shop=[rollGeneralId(),rollGeneralId(),rollGeneralId()];
@@ -2893,7 +3117,7 @@ function startGame(){
     if(S.unlocked[cell] && !S.board[cell]) S.board[cell]=u; else S.bench[firstEmptyBench()]=u;
   });
   S.weather=pick(WEATHERS);
-  S.event=pick(EVENTS);
+  S.event=pickEvent();
   S.shop=[rollGeneralId(),rollGeneralId(),rollGeneralId()];
   genEnemy();
   $("start-overlay").className="overlay";
