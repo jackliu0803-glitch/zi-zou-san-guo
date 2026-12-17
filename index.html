@@ -1210,6 +1210,37 @@ body.battling .minibench,body.battling .synergy{display:none}
   .left-rail .rail-chip{height:18px}
   .roster-head{height:18px}
 }
+
+/* ===== 拖曳佈置 + 備戰放大 + 戰鬥訊息極簡（不遮主戰場） ===== */
+.ninecell,#player-board .cell,#shop-bench .rostercell,.minicell,.benchcell{
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.ninecell:active,#player-board .cell:active,#shop-bench .rostercell:active,.minicell:active{cursor:grabbing}
+.drag-ghost{position:fixed;left:0;top:0;z-index:90;pointer-events:none;border-radius:9px;overflow:hidden;
+  box-shadow:0 10px 26px rgba(0,0,0,.5);outline:2.5px solid var(--gold2);opacity:.94;will-change:transform}
+.drag-src{opacity:.35}
+.drop-ok{outline:3.5px solid #57b394 !important;outline-offset:-2px;box-shadow:inset 0 0 0 3px rgba(87,179,148,.55)}
+/* 備戰列放大到好點好拖：56px 高、名字看得清 */
+.bench-rail{flex-basis:56px;height:56px}
+#shop-bench{grid-auto-rows:56px}
+#shop-bench .rostercell{height:56px}
+#shop-bench .rostercell .rname{font-size:11.5px}
+.bench-label{flex-basis:56px}
+.bench-label b{font-size:12.5px}
+.bench-label span{font-size:9.5px}
+.minicell{height:52px}
+.minicell .vname{font-size:12px}
+@media (max-height:680px){
+  .bench-rail{flex-basis:46px;height:46px}
+  #shop-bench{grid-auto-rows:46px}
+  #shop-bench .rostercell{height:46px}
+  .minicell{height:44px}
+}
+/* 戰鬥訊息：只剩兩軍之間一行小字；技能大字、提示框、飄字全部縮小/取消，不蓋棋盤 */
+#skill-banner{display:none !important}
+#field-panel .battlelog{flex-basis:22px;height:22px;font-size:11.5px;line-height:19px;padding:1px 8px;margin:1px 0;opacity:.92}
+body.battling .toast{display:none !important}
+.floatnum{font-size:15px}
+.floatnum.crit{font-size:19px}
 </style>
 </head>
 <body>
@@ -1297,7 +1328,7 @@ body.battling .minibench,body.battling .synergy{display:none}
     <section class="page" data-page="army" aria-label="軍備">
       <section class="panel">
         <h2>備戰區</h2>
-        <p class="army-hint"><b>上陣：</b>點一位武將選取，再到招募頁或對陣頁點九宮格空格上場；也可以選取後按下方「直接上場」。點已上陣武將再點備戰武將可交換。</p>
+        <p class="army-hint"><b>上陣：</b>在招募頁或對陣頁<b>按住武將拖到九宮格</b>就上場，拖到有人格子交換，拖回備戰列下場；也可以點選武將再點格子，或選取後按「直接上場」。</p>
         <div class="bench" id="bench"></div>
         <div class="selected-info" id="selected-info"></div>
         <div class="shop-actions">
@@ -1353,7 +1384,7 @@ body.battling .minibench,body.battling .synergy{display:none}
     <h2>玩法說明</h2>
     <ul class="rules">
       <li><b>九宮格布陣</b>：前排先出手、也先挨打。盾刀槍象放前排，弓謀方放後排，突騎專挑敵方高攻者衝鋒。</li>
-      <li><b>上陣與換位</b>：招募到的武將先進備戰區。在招募頁或對陣頁<b>點備戰武將，再點九宮格空格</b>（金色「點此上場」）就上場；點已上陣武將再點另一格可換位，點備戰武將可交換上下場。封格點下去花金幣開啟，已選武將會直接站上去。</li>
+      <li><b>上陣與換位</b>：招募到的武將先進備戰區。在招募頁或對陣頁<b>按住武將拖曳</b>：拖到空格上場、拖到有人格子交換、拖回備戰列下場；也可以點選武將再點金色空格。封格點下去花金幣開啟。</li>
       <li><b>裝備穿戴</b>：事件與天師令會給裝備。到軍備頁<b>點裝備，再點武將</b>穿上（先點武將再點裝備也可以）；選取已穿裝備的武將可按「卸下」換人穿。拿到同名裝備自動合成強化，最高 +2。</li>
       <li><b>九種兵種</b>：盾（減傷）刀（橫掃整排）槍（直線貫穿）弓（射後排）謀（轟全體）禁（護衛補盾）方（治療）象（踐踏整排）突（衝鋒斬將）。同兵種上陣 3 隻解鎖連動，6 隻大幅強化——九謀九弓的極端陣容也成立。</li>
       <li><b>羈絆連攜</b>：五虎將、四都督、五子良將、河北四柱、桃園結義、臥龍鳳雛……張郃同時算五子與河北，一人占兩羈絆。</li>
@@ -1768,11 +1799,11 @@ function noiseHit(when, dur, vol, type, freq, freqEnd, q, dest){
 function drumHit(when, strong, dest){
   if(!audioCtx) return;
   var o=audioCtx.createOscillator(), g=audioCtx.createGain();
-  o.type="sine"; o.frequency.setValueAtTime(strong?165:140,when);
+  o.type="sine"; o.frequency.setValueAtTime(strong?185:150,when);
   o.frequency.exponentialRampToValueAtTime(68,when+0.22);
-  g.gain.setValueAtTime(strong?0.34:0.18,when); g.gain.exponentialRampToValueAtTime(0.0001,when+0.3);
+  g.gain.setValueAtTime(strong?0.5:0.27,when); g.gain.exponentialRampToValueAtTime(0.0001,when+0.3);
   o.connect(g); g.connect(dest||musicGain); o.start(when); o.stop(when+0.32);
-  noiseHit(when,0.09,strong?0.1:0.05,"lowpass",900,300,0.7,dest||musicGain);
+  noiseHit(when,0.09,strong?0.16:0.08,"lowpass",1100,300,0.7,dest||musicGain);
 }
 function woodHit(when, vol){
   noiseHit(when,0.06,vol||0.09,"bandpass",1900,1500,7,musicGain);
@@ -1792,12 +1823,29 @@ var MELODY=[
 var XIAO_LINE=[62,59,55,57,62,59,55,57];
 var BASS_LINE=[50,47,43,45,50,47,43,45];
 var music={timer:null, step:0, nextTime:0};
-function musicStepDur(){ return (S && S.phase==="battle") ? 60/118/2 : 60/76/2; }
+function musicStepDur(){ return (S && S.phase==="battle") ? 60/152/2 : 60/112/2; }
+/* 琵琶輪指/古箏快撥：短促亮音連打 */
+function pipaNote(freq, when, vol){
+  if(!audioCtx) return;
+  var o=audioCtx.createOscillator(), g=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
+  o.type="sawtooth"; o.frequency.value=freq;
+  f.type="bandpass"; f.frequency.value=Math.min(4200,freq*4); f.Q.value=1.1;
+  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+0.16);
+  o.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(when); o.stop(when+0.18);
+}
 function scheduleStep(step, when){
   var battle=S && S.phase==="battle";
   var dur=musicStepDur();
   var note=MELODY[step];
-  if(note>0) guqinNote(midiFreq(note), when, battle?0.13:0.155, dur*3.4, musicGain);
+  if(note>0){
+    guqinNote(midiFreq(note), when, battle?0.15:0.14, dur*2.6, musicGain);
+    pipaNote(midiFreq(note+12), when, battle?0.05:0.035);
+    if(battle) pipaNote(midiFreq(note+12), when+dur/2, 0.04);
+  } else if(battle && step%2===1){
+    pipaNote(midiFreq(74), when, 0.022);
+  }
   if(step%8===0){
     var bar=Math.floor(step/8);
     xiaoNote(midiFreq(XIAO_LINE[bar]+12), when, dur*8.4, 0.042);
@@ -1805,12 +1853,17 @@ function scheduleStep(step, when){
     drumHit(when, true);
   }
   if(battle){
+    /* 戰鬥：每拍戰鼓 + 切分重擊 + 木魚疾點，火力全開 */
     if(step%2===0 && step%8!==0) drumHit(when, step%4===0);
-    if(step%4===2) woodHit(when,0.1);
-    if(step%16===14) drumHit(when,false);
+    if(step%8===3 || step%8===6) drumHit(when,false);
+    if(step%2===1) woodHit(when,0.07);
+    if(step%16===14){ drumHit(when,true); drumHit(when+dur/2,false); }
   } else {
-    if(step%8===4) drumHit(when,false);
-    if(step%16===14) woodHit(when,0.05);
+    /* 備戰：行軍鼓點不停，熱血待發 */
+    if(step%4===0 && step%8!==0) drumHit(when,false);
+    if(step%8===6) drumHit(when,false);
+    if(step%4===2) woodHit(when,0.06);
+    if(step%16===14) drumHit(when,false);
   }
 }
 function startMusic(){
@@ -1887,6 +1940,7 @@ function playDeathSfx(){
   toneHit(160,52,0.55,0.22,"sine"); noiseHit(t,0.5,0.1,"bandpass",1200,300,1.1);
 }
 function toast(msg, big){
+  if(typeof S!=="undefined" && S && S.phase==="battle" && !big) return;
   var el=$("toast"); el.innerHTML=coinify(String(msg).replace(/&/g,"&amp;").replace(/</g,"&lt;")); el.className="toast show"+(big?" big":"");
   clearTimeout(toast._t); toast._t=setTimeout(function(){ el.className="toast"; }, big?2200:1700);
 }
@@ -2071,9 +2125,9 @@ function renderBoards(battle){
   var dep=deployedUnits().length, cap=S.unlocked.filter(Boolean).length;
   var su = (!battle && S.selected && (S.selected.kind==="bench"||S.selected.kind==="board")) ? selectedUnit() : null;
   $("deploy-hint").textContent = battle? "交鋒中"
-    : su? "已選"+genOf(su).name+" → 點金色空格上場"
+    : su? "已選"+genOf(su).name+" → 點金色空格上場，或直接拖曳"
     : (S.selected && S.selected.kind==="equip")? "已選裝備 → 點武將穿上"
-    : dep+" / "+cap+" · 點備戰武將→點空格上場";
+    : dep+" / "+cap+" · 拖曳武將佈置（或點選再點格）";
 }
 function renderSynergy(){
   var units=deployedUnits(), syn=computeSynergy(units), html="";
@@ -2133,7 +2187,7 @@ function renderShopRoster(){
   /* 備戰列：可點選上陣 */
   var selBenchUnit=(S.selected && S.selected.kind==="bench")?selectedUnit():null;
   $("bench-label").innerHTML="<b>備戰 "+bench.length+"/8</b><span>"
-    +(selBenchUnit? "已選"+genOf(selBenchUnit).name+"→點九宮格上場" : "點武將→點九宮格上場")+"</span>";
+    +(selBenchUnit? "已選"+genOf(selBenchUnit).name+"→點空格上場" : "拖曳或點選上場")+"</span>";
   $("shop-bench").innerHTML=S.bench.map(function(u,i){ return rosterCellHTML(u,"bench",false,i); }).join("");
   $("shop-bench").querySelectorAll("[data-shopbench]").forEach(function(el){
     el.addEventListener("click", function(){ onBenchCell(parseInt(el.getAttribute("data-shopbench"),10)); });
@@ -2670,14 +2724,14 @@ function sideReduce(info){
 
 var battleState=null;
 function logLine(html, cls){
+  /* 只保留最新一行，訊息永遠不堆疊、不遮棋盤 */
   var box=$("battlelog");
+  box.innerHTML="";
   var div=document.createElement("div");
   if(cls) div.className=cls;
   div.innerHTML=coinify(html);
   box.appendChild(div);
   box.title=div.textContent;
-  while(box.children.length>60) box.removeChild(box.firstChild);
-  box.scrollTop=box.scrollHeight;
 }
 function floatOn(side, cell, text, cls){
   var el=document.querySelector('[data-side="'+side+'"][data-cell="'+cell+'"]');
@@ -2804,10 +2858,9 @@ function screenShake(px){
   setTimeout(function(){ w.classList.remove("shaking"); },400);
 }
 function showSkillBanner(att){
+  /* 技能名改走兩軍之間的一行訊息帶，不再用置中大字遮住戰場 */
   var g=genOf(att); if(g.cost<4) return;
-  var b=$("skill-banner"); if(!b) return;
-  b.textContent=g.name+" · "+g.skill;
-  b.className=RARITY[g.cost].cls; void b.offsetWidth; b.classList.add("show");
+  logLine(g.name+" 絕技「"+g.skill+"」！","lg-skill");
 }
 function syncUnitUI(u,hp,shield){
   var el=cellEl(u.side,u.cell); if(!el) return;
@@ -3389,6 +3442,113 @@ function showPage(name){
 document.querySelectorAll("[data-tab]").forEach(function(el){
   el.addEventListener("click", function(){ showPage(el.getAttribute("data-tab")); });
 });
+
+
+/* ================= 拖曳佈置：備戰↔九宮格、換位、下場 =================
+   按住武將拖到目標格放開即可；輕點仍走原本點選邏輯。 */
+(function(){
+  var drag=null, suppressClick=false;
+  function srcInfo(el){
+    if(!el || !el.closest) return null;
+    var b=el.closest("[data-shopbench],[data-minibench],[data-bench]");
+    if(b){
+      var bi=parseInt(b.getAttribute("data-shopbench")||b.getAttribute("data-minibench")||b.getAttribute("data-bench"),10);
+      return S.bench[bi] ? {kind:"bench", index:bi, el:b} : null;
+    }
+    var c=el.closest("[data-shopcell]");
+    if(c){
+      var ci=parseInt(c.getAttribute("data-shopcell"),10);
+      return (S.unlocked[ci] && S.board[ci]) ? {kind:"board", index:ci, el:c} : null;
+    }
+    var pc=el.closest('#player-board [data-cell]');
+    if(pc){
+      var pi=parseInt(pc.getAttribute("data-cell"),10);
+      return (S.unlocked[pi] && S.board[pi]) ? {kind:"board", index:pi, el:pc} : null;
+    }
+    return null;
+  }
+  function targetInfo(x,y){
+    var el=document.elementFromPoint(x,y);
+    if(!el || !el.closest) return null;
+    var c=el.closest("[data-shopcell]");
+    if(c) return {kind:"board", index:parseInt(c.getAttribute("data-shopcell"),10), el:c};
+    var pc=el.closest('#player-board [data-cell]');
+    if(pc) return {kind:"board", index:parseInt(pc.getAttribute("data-cell"),10), el:pc};
+    var b=el.closest("[data-shopbench],[data-minibench],[data-bench]");
+    if(b) return {kind:"bench", index:parseInt(b.getAttribute("data-shopbench")||b.getAttribute("data-minibench")||b.getAttribute("data-bench"),10), el:b};
+    return null;
+  }
+  function clearDrop(){ document.querySelectorAll(".drop-ok").forEach(function(e){e.classList.remove("drop-ok");}); }
+  function moveUnit(src,dst){
+    if(src.kind===dst.kind && src.index===dst.index) return false;
+    var su = src.kind==="bench" ? S.bench[src.index] : S.board[src.index];
+    if(!su) return false;
+    if(dst.kind==="board" && !S.unlocked[dst.index]){
+      var cost=unlockCost();
+      if(S.gold<cost){ toast("開啟格子需要🪙"+cost+"，金幣不足"); return false; }
+      S.gold-=cost; S.unlocked[dst.index]=true;
+    }
+    var du = dst.kind==="bench" ? S.bench[dst.index] : S.board[dst.index];
+    if(dst.kind==="bench") S.bench[dst.index]=su; else S.board[dst.index]=su;
+    if(src.kind==="bench") S.bench[src.index]=du; else S.board[src.index]=du;
+    S.selected=null;
+    pluck(329.6,0.08,1);
+    toast(genOf(su).name+(dst.kind==="board" ? (du?" 與"+genOf(du).name+"交換":" 上場！") : " 回備戰區"));
+    renderAll();
+    return true;
+  }
+  document.addEventListener("pointerdown", function(ev){
+    if(!S || S.phase!=="prep" || ev.button>0) return;
+    var src=srcInfo(ev.target);
+    if(!src) return;
+    drag={src:src, x0:ev.clientX, y0:ev.clientY, active:false, ghost:null, pid:ev.pointerId};
+  }, true);
+  document.addEventListener("pointermove", function(ev){
+    if(!drag || ev.pointerId!==drag.pid) return;
+    var dx=ev.clientX-drag.x0, dy=ev.clientY-drag.y0;
+    if(!drag.active){
+      if(dx*dx+dy*dy<64) return;
+      drag.active=true;
+      ensureAudio();
+      var r=drag.src.el.getBoundingClientRect();
+      var g=drag.src.el.cloneNode(true);
+      g.className=(g.className||"")+" drag-ghost";
+      g.removeAttribute("id");
+      g.style.width=r.width+"px"; g.style.height=r.height+"px";
+      g.style.margin="0";
+      document.body.appendChild(g);
+      drag.ghost=g; drag.w=r.width; drag.h=r.height;
+      drag.src.el.classList.add("drag-src");
+    }
+    ev.preventDefault();
+    drag.ghost.style.transform="translate("+(ev.clientX-drag.w/2)+"px,"+(ev.clientY-drag.h/2)+"px) scale(1.06)";
+    clearDrop();
+    var t=targetInfo(ev.clientX,ev.clientY);
+    if(t && !(t.kind===drag.src.kind && t.index===drag.src.index)) t.el.classList.add("drop-ok");
+  }, {capture:true, passive:false});
+  function endDrag(ev, commit){
+    if(!drag || ev.pointerId!==drag.pid) return;
+    var d=drag; drag=null;
+    clearDrop();
+    if(d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    if(d.src.el) d.src.el.classList.remove("drag-src");
+    if(!d.active) return; /* 輕點：交給原本 click */
+    suppressClick=true;
+    setTimeout(function(){ suppressClick=false; }, 350);
+    if(commit){
+      var t=targetInfo(ev.clientX,ev.clientY);
+      if(t) moveUnit(d.src,t);
+    }
+  }
+  document.addEventListener("pointerup", function(ev){ endDrag(ev,true); }, true);
+  document.addEventListener("pointercancel", function(ev){ endDrag(ev,false); }, true);
+  document.addEventListener("click", function(ev){
+    if(suppressClick){ ev.stopPropagation(); ev.preventDefault(); suppressClick=false; }
+  }, true);
+  document.addEventListener("contextmenu", function(ev){
+    if(srcInfo(ev.target)) ev.preventDefault();
+  }, true);
+})();
 
 /* 預覽用初始狀態（開始畫面背後） */
 S=newState("campaign","normal");
