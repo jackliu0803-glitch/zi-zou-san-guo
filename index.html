@@ -859,6 +859,59 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 .bottombar{margin:0 -6px;padding:6px 8px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .tabbtn{min-height:44px;font-size:16px}
 .bottombar .btn.primary{min-height:44px;font-size:19px}
+
+/* ===== 清空解說、人物直式大卡：一屏看完招募頁 ===== */
+.portrait-wrap img{object-position:50% 15%}
+#event-panel.done{display:none}
+.page[data-page="shop"]{--nineH:clamp(56px,calc((var(--vh) - 368px)/4.18),122px);--shopH:calc(var(--nineH)*1.18);gap:6px}
+.page[data-page="shop"]:has(#event-panel.pending){--nineH:clamp(50px,calc((var(--vh) - 448px)/4.18),122px)}
+.page[data-page="shop"] .panel{flex:0 0 auto;padding:6px 8px}
+.roster-head{flex-wrap:nowrap;white-space:nowrap;line-height:1.25}
+.roster-head h2{font-size:15px}
+.roster-head .rcount{font-size:11px}
+.roster-head .rfactions{font-size:11px}
+.roster-main{gap:4px;margin-top:4px}
+.left-rail{gap:3px}
+.rail-chip{flex-direction:row;gap:2px;height:24px;padding:0 1px;font-size:10px}
+.rail-chip b{font-size:13px}
+.rail-chip i{display:none}
+.ninegrid{width:calc(var(--nineH)*2.4 + 10px);margin:0 auto;gap:5px}
+.ninecell{height:var(--nineH)}
+.bench-rail{gap:5px}
+.bench-label{flex-basis:22px;font-size:10.5px}
+#shop-bench{gap:4px}
+#shop-bench .rostercell{height:34px}
+.bond-line{margin-top:4px;height:20px;align-items:center}
+.bond-line .line-label{flex-basis:30px;font-size:10.5px;padding:1px 0}
+.bond-chips{flex-wrap:nowrap;overflow:hidden;max-height:20px}
+.bond-chip2{font-size:10px;padding:1px 7px;white-space:nowrap}
+.shop-head{line-height:1.25}
+.shop-head h2{font-size:15px}
+.shop{width:min(100%,calc(var(--shopH)*2.55 + 12px));margin:3px auto 0;gap:6px}
+.shopcard{padding:0 0 4px}
+.shopcard .portrait-wrap{height:var(--shopH)}
+.shop-main{padding:2px 7px 0;line-height:1.3}
+.shop-main .name{font-size:14px}
+.shop-main .price{font-size:13.5px}
+.rel-tags{flex-wrap:nowrap;overflow:hidden;padding:2px 6px 0;min-height:19px;height:19px}
+.rel-tag{flex:0 0 auto;white-space:nowrap;font-size:10px;padding:0 6px;line-height:1.5}
+.shopcard.sold{min-height:0}
+.shop-actions{margin-top:4px}
+.shop-actions .btn{min-height:34px;padding:4px 2px}
+#event-panel.pending{padding:6px 8px}
+#event-panel.pending h2{font-size:14px;line-height:1.3}
+#event-panel.pending .sub{margin:1px 0 4px;font-size:12px;line-height:1.4}
+.page[data-page="shop"]:has(#event-panel.pending) .bond-line{display:none}
+/* 對陣頁棋盤同步直式卡 */
+#field-panel{--cellH:clamp(50px,calc((var(--vh) - 344px)/6),108px)}
+.board.enemy,.board.player{width:calc(var(--cellH)*2.46 + 20px);max-width:100%}
+.cell{height:var(--cellH)}
+.army-label{margin:3px 2px 2px;line-height:1.3}
+.synergy{min-height:0}
+.minicell{height:34px;min-height:0}
+.cell .statbar{font-size:9px;letter-spacing:0;padding:0 2px}
+/* 軍備頁備戰卡直式 */
+.benchcell{height:auto;aspect-ratio:82/100}
 </style>
 </head>
 <body>
@@ -893,12 +946,11 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       <div class="chapter">
         <div>
           <div class="place calli" id="chapter-place">汜水關</div>
-          <div class="sub" id="chapter-desc" style="margin:0">諸侯會盟，華雄耀武揚威。</div>
         </div>
         <div class="weather" id="weather-box"></div>
       </div>
 
-      <div class="army-label"><span class="who" id="enemy-name">敵軍</span><span class="hint">已探明陣容 · 可針對布陣</span></div>
+      <div class="army-label"><span class="who" id="enemy-name">敵軍</span></div>
       <div class="gridwrap">
         <div class="rowlabels"><span>後</span><span>中</span><span>前</span></div>
         <div class="board enemy" id="enemy-board"></div>
@@ -906,7 +958,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 
       <div class="vsline"><span class="vs calli" id="vs-text">對 陣</span></div>
 
-      <div class="army-label"><span class="who">我軍</span><span class="hint" id="deploy-hint">點備戰區武將，再點格子上場</span></div>
+      <div class="army-label"><span class="who">我軍</span><span class="hint" id="deploy-hint"></span></div>
       <div class="gridwrap">
         <div class="rowlabels"><span>前</span><span>中</span><span>後</span></div>
         <div class="board player" id="player-board"></div>
@@ -935,8 +987,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       </section>
 
       <section class="panel">
-        <div class="shop-head"><h2>招募</h2><span class="shop-note">標籤＝與我軍的關係 · 金框為推薦</span></div>
-        <p class="sub">民心與等級越高，名將越願來投。買下先入備戰區，三張同名同階自動合成升階。</p>
+        <div class="shop-head"><h2>招募</h2></div>
         <div class="shop" id="shop"></div>
         <div class="shop-actions">
           <button class="btn" id="btn-refresh">刷新 <span class="coin" aria-hidden="true"></span>2</button>
@@ -944,14 +995,12 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
           <button class="btn" id="btn-levelup">升級主公</button>
           <button class="btn" id="btn-auto">自動布陣</button>
         </div>
-        <p class="hintline" id="econ-hint"></p>
       </section>
 
     </section>
     <section class="page" data-page="army" aria-label="軍備">
       <section class="panel">
         <h2>備戰區</h2>
-        <p class="sub">點選武將後點九宮格上場；點已上場者可換位。鎖住的格子花金幣開啟。</p>
         <div class="bench" id="bench"></div>
         <div class="selected-info" id="selected-info"></div>
         <div class="shop-actions">
@@ -962,12 +1011,11 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 
       <section class="panel">
         <h2>裝備</h2>
-        <p class="sub">勝場與事件掉落。點裝備再點武將穿上；兩件相同自動合成強化。</p>
         <div class="equiprow" id="equip-row"><span class="hintline">尚無裝備</span></div>
       </section>
 
       <section class="panel">
-        <h2>天師令 <span style="font-size:12px;color:var(--muted)">本局任務 · 完成領賞</span></h2>
+        <h2>天師令</h2>
         <div id="quest-box"></div>
       </section>
     </section>
@@ -987,7 +1035,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
   <div class="sheet">
     <div class="title-big calli">字走三國</div>
     <div class="title-sub">一 字 一 將 · 九 宮 定 天 下</div>
-    <p style="text-align:center;margin:0">工筆人像卡的自走棋復刻：招募、布陣、湊兵種與羈絆，自動交鋒。<br>稀有度以白、綠、藍、紫、橙（絕品）的卡框與名字顏色區分；無體力、無抽卡黑洞，靠理解取勝。</p>
+    <p style="text-align:center;margin:0">招募、布陣、湊兵種與羈絆，自動交鋒。</p>
     <div class="mode-grid" id="mode-grid">
       <button class="mode-card selected" data-mode="campaign"><span class="mchar calli">討</span><span><b>主線討伐</b><span>汜水關一路打到五丈原，過關斬將爬塔十五關，第五關起有守將。</span></span></button>
       <button class="mode-card" data-mode="arena"><span class="mchar calli">鬥</span><span><b>十勢力鬥技</b><span>與九方諸侯同場競技，互扣體力，活到最後統一全國。</span></span></button>
@@ -999,7 +1047,6 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       <button class="btn" data-diff="hard">困難</button>
     </div>
     <button class="btn primary" id="btn-start">出 征</button>
-    <p class="hintline" style="text-align:center">玩法：每回合先處理雞肋事件 → 招募武將 → 九宮格布陣（可先看敵陣）→ 開戰。存錢吃利息、升級找名將、開格子上更多人，三者抉擇。</p>
   </div>
 </div>
 
@@ -1025,7 +1072,6 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 <div class="overlay" id="collection-overlay">
   <div class="sheet">
     <h2>緣集 <span style="font-size:13px;color:var(--muted)" id="collection-count"></span></h2>
-    <p class="sub" style="color:var(--muted);font-size:13px">曾招募過的武將會留下緣分。集齊六十將，天下歸心。</p>
     <div class="collection" id="collection-grid"></div>
     <button class="btn primary" data-close="collection-overlay" style="margin-top:16px">關閉</button>
   </div>
@@ -1603,9 +1649,9 @@ function renderStats(){
   $("btn-shake").textContent="震屏："+(PREF.shake?"開":"關");
   /* 章節與天氣 */
   var ch=CHAPTERS[(S.round-1)%CHAPTERS.length];
-  if(S.mode==="campaign"){ $("chapter-place").textContent=ch[0]+(S.round>15?" · 無盡":""); $("chapter-desc").textContent=ch[1]; }
-  else if(S.mode==="arena"){ $("chapter-place").textContent="鬥技場"; $("chapter-desc").textContent="十方諸侯同場，活到最後者統一全國。已探明對手陣容，可針對變陣。"; }
-  else { var rule=THREE_RULES[(S.round-1)%3]; $("chapter-place").textContent=rule.name; $("chapter-desc").textContent=rule.desc+"。連勝十二場凱旋。"; }
+  if(S.mode==="campaign"){ $("chapter-place").textContent=ch[0]+(S.round>15?" · 無盡":""); }
+  else if(S.mode==="arena"){ $("chapter-place").textContent="鬥技場"; }
+  else { var rule=THREE_RULES[(S.round-1)%3]; $("chapter-place").textContent=rule.name; }
   $("weather-box").innerHTML="天氣 <b>"+S.weather.name+"</b><br>"+S.weather.desc;
   $("enemy-name").textContent="敵軍 · "+S.enemyName;
   /* 進度列 */
@@ -1619,7 +1665,6 @@ function renderStats(){
   } else {
     pl.innerHTML="<span>三軍進度：已勝 "+S.wins+" / 12 場 · 連勝 "+Math.max(0,S.streak)+" · 軍令輪替：騎兵衝陣 → 步兵車輪 → 遠程攻城</span>";
   }
-  $("econ-hint").innerHTML=coinify("利息：每存🪙10 下回合+1（上限+5）｜升級🪙"+levelUpCost()+"｜開格子🪙"+unlockCost()+"｜點候選卡直接招募入備戰");
   $("btn-levelup").innerHTML= S.level>=5? "主公已滿級" : coinify("升級主公 🪙"+levelUpCost());
   $("btn-levelup").disabled = S.level>=5 || S.phase!=="prep";
   $("btn-lock").textContent= S.shopLocked? "🔒 商店已鎖定" : "鎖定商店";
@@ -1649,7 +1694,7 @@ function renderBoards(battle){
     });
   }
   var dep=deployedUnits().length, cap=S.unlocked.filter(Boolean).length;
-  $("deploy-hint").textContent = battle? "交鋒中……" : "已上陣 "+dep+" / "+cap+" · 點備戰區武將再點格子上場";
+  $("deploy-hint").textContent = battle? "交鋒中" : dep+" / "+cap;
 }
 function renderSynergy(){
   var units=deployedUnits(), syn=computeSynergy(units), html="";
@@ -1663,7 +1708,7 @@ function renderSynergy(){
     html+='<span class="syn-chip bond'+(x.tier?" on":"")+'" title="'+x.bond.members.join("、")+"："+x.bond.desc+'">'
       +x.bond.name+" "+x.have+"/"+x.bond.members.length+(x.tier?" ✓":"")+'</span>';
   });
-  $("synergy-box").innerHTML= html || '<span class="syn-chip">上陣武將後顯示兵種連動與羈絆</span>';
+  $("synergy-box").innerHTML=html;
   if(syn.bonds.some(function(x){return x.tier>0;}) && !S.bondSeen){ S.bondSeen=true; S.quests.bond1.prog=1; }
   S.quests.deploy6.prog=Math.max(S.quests.deploy6.prog, units.length);
 }
@@ -1687,7 +1732,7 @@ function rosterCellHTML(u, zone, locked){
 function renderShopRoster(){
   var dep=deployedUnits(), bench=S.bench.filter(Boolean);
   var cap=S.unlocked.filter(Boolean).length;
-  $("roster-count").textContent="上陣 "+dep.length+"/"+cap+" · 備戰 "+bench.length+"/8 · 共 "+(dep.length+bench.length)+" 將";
+  $("roster-count").textContent=dep.length+"/"+cap+" · 備戰 "+bench.length+"/8";
   var fc={"魏":0,"蜀":0,"吳":0,"群":0};
   allOwned().forEach(function(u){ fc[genOf(u).faction]++; });
   $("roster-factions").innerHTML=Object.keys(fc).map(function(f){
@@ -1722,7 +1767,7 @@ function renderShopRoster(){
     return (b.tier>0)-(a.tier>0) || am-bm || b.have-a.have;
   });
   if(!relevant.length){
-    $("shop-bonds").innerHTML='<span class="bond-chip2">尚未湊羈絆——候選卡有標「羈絆成員」的可優先考慮</span>';
+    $("shop-bonds").innerHTML='<span class="bond-chip2">未湊</span>';
   } else {
     $("shop-bonds").innerHTML=relevant.slice(0,3).map(function(x){
       var missing=x.bond.members.filter(function(m){ return !depNames[m]; });
@@ -1731,10 +1776,9 @@ function renderShopRoster(){
       var near=!x.tier && nextTier!==null && nextTier-x.have<=1;
       return '<span class="bond-chip2'+(x.tier?" on":near?" near":"")+'" title="'+x.bond.members.join("、")+"："+x.bond.desc+'">'
         +'<b>'+x.bond.name+" "+x.have+"/"+x.bond.members.length+'</b>'
-        +(x.tier?" ✓已啟動":"")
-        +(missing.length?" · 差 "+missing.map(function(m){ return m+(ownedNames[m]?"（備戰）":""); }).join("、"):" · 全員到齊")
+        +(x.tier?" ✓":missing.length?" · 差"+missing[0]+(missing.length>1?"等"+missing.length+"人":""):"")
         +'</span>';
-    }).join("")+(relevant.length>3?'<span class="bond-chip2">另 '+(relevant.length-3)+' 組進行中</span>':"");
+    }).join("")+(relevant.length>3?'<span class="bond-chip2">+'+(relevant.length-3)+'</span>':"");
   }
 }
 /* 候選卡與我軍的關係 + 推薦分數 */
@@ -1750,36 +1794,36 @@ function candidateInfo(g){
   var depNames={}; dep.forEach(function(u){ depNames[genOf(u).name]=1; });
   var ownedNames={}; owned.forEach(function(u){ ownedNames[genOf(u).name]=1; });
   var tags=[], score=g.cost*2;
-  if(mergeTo){ tags.push({t:"可合成升階 ★"+mergeTo, cls:"hot"}); score+=50; }
+  if(mergeTo){ tags.push({t:"合成★"+mergeTo, cls:"hot"}); score+=50; }
   else if(mine.length){
     var detail=[]; for(var k=1;k<=3;k++) if(starCount[k]) detail.push("★"+k+"×"+starCount[k]);
-    tags.push({t:"已擁有 "+mine.length+" 張（"+detail.join(" ")+"）", cls:"warm"});
+    tags.push({t:"已有"+mine.length+"張", cls:"warm"});
     score+=16;
   }
   var after=typeDep+1;
-  if(after===3){ tags.push({t:g.type+"兵 "+typeDep+"→3 開技！", cls:"hot"}); score+=36; }
-  else if(after===6){ tags.push({t:g.type+"兵 "+typeDep+"→6 強化！", cls:"hot"}); score+=36; }
-  else if(after<3){ tags.push({t:g.type+"兵 "+typeDep+"→"+after+" 差"+(3-after)+"開技", cls:after===2?"warm":""}); score+=after===2?10:4; }
-  else if(after<6){ tags.push({t:g.type+"兵 "+typeDep+"→"+after+" 差"+(6-after)+"強化", cls:after===5?"warm":""}); score+=after===5?10:4; }
-  else tags.push({t:g.type+"兵已強化 "+typeDep+"→"+after, cls:""});
+  if(after===3){ tags.push({t:g.type+typeDep+"→3開技", cls:"hot"}); score+=36; }
+  else if(after===6){ tags.push({t:g.type+typeDep+"→6強化", cls:"hot"}); score+=36; }
+  else if(after<3){ tags.push({t:g.type+typeDep+"→"+after, cls:after===2?"warm":""}); score+=after===2?10:4; }
+  else if(after<6){ tags.push({t:g.type+typeDep+"→"+after, cls:after===5?"warm":""}); score+=after===5?10:4; }
+  else tags.push({t:g.type+typeDep+"→"+after+"✓", cls:""});
   BONDS.forEach(function(b){
     if(b.members.indexOf(g.name)<0) return;
-    if(depNames[g.name]){ tags.push({t:b.name+"已在陣", cls:"dim"}); return; }
-    if(ownedNames[g.name]){ tags.push({t:b.name+"備戰已有", cls:"dim"}); return; }
+    if(depNames[g.name]){ tags.push({t:b.name+"在陣", cls:"dim"}); return; }
+    if(ownedNames[g.name]){ tags.push({t:b.name+"備戰有", cls:"dim"}); return; }
     var have=b.members.filter(function(m){ return depNames[m]; }).length;
     var nextTier=null;
     b.tiers.forEach(function(t){ if(nextTier===null && have<t) nextTier=t; });
     if(nextTier!==null && have+1>=nextTier){
-      tags.push({t:b.name+" "+have+"→"+(have+1)+" 啟動！", cls:"hot"}); score+=40;
+      tags.push({t:b.name+"啟動", cls:"hot"}); score+=40;
     } else if(have>0){
-      tags.push({t:b.name+" "+have+"→"+(have+1)+(nextTier?" 差"+(nextTier-have-1):""), cls:"warm"}); score+=13;
+      tags.push({t:b.name+" "+have+"→"+(have+1), cls:"warm"}); score+=13;
     } else {
       tags.push({t:b.name+"成員", cls:""}); score+=5;
     }
   });
-  if(g.cost>=5){ tags.push({t:"絕品戰力", cls:"warm"}); score+=8; }
-  else if(!mine.length && typeDep===0) tags.push({t:"新兵種開局", cls:"dim"});
-  return {tags:tags.slice(0,4), score:score, owned:mine.length, mergeTo:mergeTo};
+  if(g.cost>=5){ tags.push({t:"絕品", cls:"warm"}); score+=8; }
+  else if(!mine.length && typeDep===0) tags.push({t:"新兵種", cls:"dim"});
+  return {tags:tags.slice(0,3), score:score, owned:mine.length, mergeTo:mergeTo};
 }
 function renderShop(){
   renderShopRoster();
@@ -1791,7 +1835,7 @@ function renderShop(){
     if(info.score>bestScore){ bestScore=info.score; best=i; }
   });
   $("shop").innerHTML=S.shop.map(function(id,i){
-    if(id===null) return '<div class="shopcard sold"><div class="char">空</div><div class="name">已招募</div><div class="meta">刷新或下回合補貨</div></div>';
+    if(id===null) return '<div class="shopcard sold"><div class="name">已招募</div></div>';
     var g=GENERALS[id], st=baseStats(g,1), rar=RARITY[g.cost], info=infos[i];
     var afford=S.gold>=g.cost;
     var badge="";
@@ -1807,7 +1851,6 @@ function renderShop(){
       +'<span class="statbar">攻'+st.atk+' 體'+st.hp+'</span></span>'
       +'<div class="shop-main"><span class="name"><span class="fdot fdot-'+g.faction+'"></span>'+g.name+'</span>'
       +'<span class="price'+(afford?"":" cant")+'">'+COIN_HTML+' '+g.cost+(afford?"":" 不足")+'</span></div>'
-      +'<div class="meta" title="絕技「'+g.skill+'」">'+g.faction+' · '+g.type+' · '+rar.name+rar.label+'</div>'
       +'<div class="rel-tags">'+info.tags.map(function(x){
           return '<span class="rel-tag '+x.cls+'">'+x.t+'</span>';
         }).join("")+'</div></button>';
@@ -1859,7 +1902,7 @@ function renderBench(){
 }
 function renderEquips(){
   var row=$("equip-row");
-  if(!S.equips.length){ row.innerHTML='<span class="hintline">尚無裝備（勝場有機會掉落）</span>'; return; }
+  if(!S.equips.length){ row.innerHTML='<span class="hintline">尚無裝備</span>'; return; }
   row.innerHTML=S.equips.map(function(e,i){
     var sel=S.selected && S.selected.kind==="equip" && S.selected.index===i;
     return '<button class="equip-chip'+(sel?" selected":"")+'" data-equip="'+i+'">'+e.name+(e.tier>1?"+"+(e.tier-1):"")+" · "+EQUIPS[e.name].desc+'</button>';
@@ -1898,7 +1941,7 @@ function renderEvent(){
       el.addEventListener("click", function(){ chooseEvent(parseInt(el.getAttribute("data-choice"),10)); });
     });
   } else {
-    panel.innerHTML="<h2>雞肋事件</h2><p class='event-done'>"+esc(S.eventDone||"本回合事件已處理。")+"</p>";
+    panel.innerHTML="";
   }
 }
 function renderAll(){
