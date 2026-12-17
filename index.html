@@ -1307,6 +1307,18 @@ button.bond-chip2,button.syn-chip{cursor:pointer;font:inherit}
 .hud-pulse{animation:hudflash .7s ease-out}
 #st-gold.hud-error,#st-gold.hud-pulse{display:inline-block}
 @media (prefers-reduced-motion:reduce){.hud-error,.hud-pulse{animation:none}}
+
+/* ===== 賣將膠囊（招募頁羈絆列右側，選取才出現）+ 升級小字 + 賣全部確認態 ===== */
+.bond-line{display:flex}
+.bond-line .sell-pill{display:none;flex:0 0 auto;align-items:center;gap:3px;border:1px solid #6e1f14;
+  background:linear-gradient(180deg,#c44a36,var(--red2));color:#fff3e2;border-radius:99px;
+  padding:3px 11px;font:inherit;font-size:12px;font-weight:900;line-height:1.35;white-space:nowrap;
+  cursor:pointer;box-shadow:0 2px 8px rgba(110,31,20,.35)}
+.bond-line .sell-pill.show{display:inline-flex}
+.bond-line .sell-pill:active{filter:brightness(1.12)}
+#btn-levelup{font-size:11.5px;line-height:1.12;padding:1px 2px}
+#btn-levelup .lvlup-note{display:block;font-size:9px;font-weight:700;opacity:.72;letter-spacing:.08em;line-height:1.15}
+#btn-bench-sellall.armed{background:linear-gradient(180deg,#c44a36,var(--red2));color:#fff3e2;border-color:#6e1f14}
 </style>
 </head>
 <body>
@@ -1376,7 +1388,7 @@ button.bond-chip2,button.syn-chip{cursor:pointer;font:inherit}
           <div class="ninegrid" id="shop-roster" aria-label="我方九宮格陣容"></div>
           <div class="bench-rail"><span class="bench-label" id="bench-label">備戰</span><div id="shop-bench" aria-label="備戰區武將"></div></div>
         </div>
-        <div class="bond-line"><span class="line-label">羈絆</span><div class="bond-chips" id="shop-bonds"></div></div>
+        <div class="bond-line"><span class="line-label">羈絆</span><div class="bond-chips" id="shop-bonds"></div><button type="button" class="sell-pill" id="btn-sell-main" aria-label="賣掉選取武將"></button></div>
       </section>
 
       <section class="panel shop-panel" aria-label="招募候選">
@@ -1396,8 +1408,8 @@ button.bond-chip2,button.syn-chip{cursor:pointer;font:inherit}
         <div class="bench" id="bench"></div>
         <div class="selected-info" id="selected-info"></div>
         <div class="shop-actions">
-          <button class="btn small" id="btn-sell" disabled>回收選取武將</button>
-          <button class="btn small" id="btn-bench-sellall">回收備戰區全部</button>
+          <button class="btn small" id="btn-sell" disabled>賣掉選取武將</button>
+          <button class="btn small" id="btn-bench-sellall">賣掉備戰區全部</button>
         </div>
       </section>
 
@@ -1452,11 +1464,11 @@ button.bond-chip2,button.syn-chip{cursor:pointer;font:inherit}
       <li><b>九種兵種</b>：盾（減傷）刀（橫掃整排）槍（直線貫穿）弓（射後排）謀（轟全體）禁（護衛補盾）方（治療）象（踐踏整排）突（衝鋒斬將）。同兵種上陣 3 隻解鎖連動，6 隻大幅強化——九謀九弓的極端陣容也成立。</li>
       <li><b>羈絆連攜</b>：五虎將、四都督、五子良將、河北四柱、桃園結義、臥龍鳳雛……張郃同時算五子與河北，一人占兩羈絆。</li>
       <li><b>三合一升階</b>：三張同名同階自動合成，屬性大漲。胡牌瞬間就是翻盤點。</li>
-      <li><b>金幣經濟</b>：召喚、刷新、開格子、升級都要金幣；回收不用卡換金幣；每存 10 金幣下回合 +1 利息（上限 +5）。</li>
+      <li><b>金幣經濟</b>：召喚、刷新、開格子、升級都要金幣；賣掉不用武將換金幣（原價退還，星階越高退越多，裝備自動退回）——招募頁選取武將，羈絆列右側就會出現「賣掉」按鈕；每存 10 金幣下回合 +1 利息（上限 +5）。<b>升級主公</b>只提高之後招募到高費名將的機率，不加攻體、不加收入。</li>
       <li><b>民心與士氣</b>：民心越高名將越易來投；士氣影響全軍攻擊。雞肋事件以彈窗三選一，彈窗會顯示目前金錢與每個選項花費，賭輸了也無懲罰；有些事件能給本戰兵種加成、裝備或武將。</li>
       <li><b>天氣</b>：東風利弓謀、暴雨鈍弓箭、濃霧利突襲、飛雪耗體力，出征前先看天。</li>
       <li><b>稀有度</b>：白（凡將）→綠（良將）→藍（名將）→紫（驍將）→橙（絕品），看卡框顏色、名字顏色與人像底色即可分辨；名字直書左上，右上小標是階級與兵種，卡底細條是攻／體，人像臉部不被遮擋。</li>
-      <li><b>打擊感</b>：九兵種各有招式特效與音效——刀橫斬、槍突刺、弓箭飛行、謀火雷轟擊、盾格擋火花、禁殘影護衛、方綠光治療、象踐踏震地、突衝鋒殘影。音樂為古琴、簫與輕鼓的古風循環，開戰自動加速加鼓；震屏預設關閉，可在上方開啟。</li>
+      <li><b>打擊感</b>：九兵種各有招式特效與音效——刀橫斬、槍突刺、弓箭飛行、謀火雷轟擊、盾格擋火花、禁殘影護衛、方綠光治療、象踐踏震地、突衝鋒殘影。音樂為笛子主旋律、古琴琵琶撥弦、弦樂群鋪底加廳堂混響的國風管弦循環，開戰自動加速加鼓；震屏預設關閉，可在上方開啟。</li>
       <li><b>公平鬥技</b>：所有棋子練度統一，沒有課金戰力，輸贏只看構筑與變陣。</li>
     </ul>
     <button class="btn primary" data-close="help-overlay">知道了</button>
@@ -1820,18 +1832,29 @@ function ensureAudio(){
   if(!audioCtx){
     try{
       audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      masterGain=audioCtx.createGain(); masterGain.connect(audioCtx.destination);
-      musicGain=audioCtx.createGain(); musicGain.gain.value=0.78;
-      var musicFilter=audioCtx.createBiquadFilter(); musicFilter.type="lowpass"; musicFilter.frequency.value=5200;
-      musicGain.connect(musicFilter); musicFilter.connect(masterGain);
-      /* 廳堂混響：生成的衰減脈衝，讓管弦有空間感 */
-      var conv=audioCtx.createConvolver(), irLen=Math.floor(audioCtx.sampleRate*2.4);
+      masterGain=audioCtx.createGain();
+      /* 母帶膠合：輕壓縮讓各聲部像同一樂團在同一廳堂，而不是各自的電子音 */
+      var comp=audioCtx.createDynamicsCompressor();
+      comp.threshold.value=-20; comp.knee.value=18; comp.ratio.value=3;
+      comp.attack.value=0.012; comp.release.value=0.28;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+      musicGain=audioCtx.createGain(); musicGain.gain.value=0.82;
+      var musicFilter=audioCtx.createBiquadFilter(); musicFilter.type="lowpass"; musicFilter.frequency.value=6400;
+      var warm=audioCtx.createBiquadFilter(); warm.type="highshelf"; warm.frequency.value=5200; warm.gain.value=-4;
+      musicGain.connect(musicFilter); musicFilter.connect(warm); warm.connect(masterGain);
+      /* 廳堂混響：低通平滑過的衰減脈衝（白噪脈衝太刺耳、太電子），加預延遲拉開直達聲 */
+      var conv=audioCtx.createConvolver(), irLen=Math.floor(audioCtx.sampleRate*2.8);
       var ir=audioCtx.createBuffer(2,irLen,audioCtx.sampleRate);
-      for(var ch=0;ch<2;ch++){ var cd=ir.getChannelData(ch);
-        for(var i2=0;i2<irLen;i2++) cd[i2]=(Math.random()*2-1)*Math.pow(1-i2/irLen,2.6); }
+      for(var ch=0;ch<2;ch++){ var cd=ir.getChannelData(ch), lp=0;
+        for(var i2=0;i2<irLen;i2++){
+          var a=0.55-0.42*(i2/irLen); /* 尾巴越來越暗，像真廳堂高頻先被吸收 */
+          lp+=a*((Math.random()*2-1)-lp);
+          cd[i2]=lp*2.4*Math.pow(1-i2/irLen,2.4);
+        } }
       conv.buffer=ir;
-      var wet=audioCtx.createGain(); wet.gain.value=0.34;
-      musicFilter.connect(conv); conv.connect(wet); wet.connect(masterGain);
+      var wet=audioCtx.createGain(); wet.gain.value=0.36;
+      var predelay=audioCtx.createDelay(0.1); predelay.delayTime.value=0.035;
+      warm.connect(predelay); predelay.connect(conv); conv.connect(wet); wet.connect(masterGain);
       sfxGain=audioCtx.createGain(); sfxGain.gain.value=1; sfxGain.connect(masterGain);
       noiseBuf=audioCtx.createBuffer(1, audioCtx.sampleRate*1.2, audioCtx.sampleRate);
       var d=noiseBuf.getChannelData(0);
@@ -1843,51 +1866,139 @@ function ensureAudio(){
 }
 function applyVolume(){ if(masterGain) masterGain.gain.value=PREF.sound?PREF.volume:0; }
 function midiFreq(m){ return 440*Math.pow(2,(m-69)/12); }
-/* 古琴撥弦：三角波+泛音，起音帶滑音，低通漸暗 */
-function guqinNote(freq, when, vol, dur, dest){
-  if(!audioCtx) return;
-  var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
-  o.type="triangle"; o.frequency.setValueAtTime(freq*1.012,when); o.frequency.exponentialRampToValueAtTime(freq,when+0.07);
-  o2.type="sine"; o2.frequency.value=freq*2.01;
-  f.type="lowpass"; f.frequency.setValueAtTime(1700,when); f.frequency.exponentialRampToValueAtTime(360,when+dur);
-  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+0.025);
-  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
-  o.connect(f); o2.connect(f); f.connect(g); g.connect(dest||sfxGain);
-  o.start(when); o2.start(when); o.stop(when+dur); o2.stop(when+dur);
+/* 撥弦物理模型（Karplus-Strong）：噪聲激勵 + 延遲線回授低通，
+   離線算成取樣緩衝快取——泛音自然衰減、高頻先消失，像真弦被撥動，不是電子三角波 */
+var ksCache={};
+function ksBuffer(freq, bright){
+  var key=(bright?"p":"g")+Math.round(freq);
+  if(ksCache[key]) return ksCache[key];
+  var sr=audioCtx.sampleRate, dur=bright?1.3:3.0, len=Math.floor(sr*dur);
+  var buf=audioCtx.createBuffer(1,len,sr), data=buf.getChannelData(0);
+  var period=Math.max(2,Math.round(sr/freq)), ring=new Float32Array(period);
+  var lp=0, smooth=bright?0.55:0.32; /* 激勵越平滑，音色越厚（古琴）/越亮（琵琶） */
+  for(var i=0;i<period;i++){ lp+=smooth*((Math.random()*2-1)-lp); ring[i]=lp; }
+  var damp=bright?0.9915:0.9962, idx=0, peak=0;
+  for(var n=0;n<len;n++){
+    var cur=ring[idx], nxt=ring[(idx+1)%period];
+    ring[idx]=damp*0.5*(cur+nxt);
+    data[n]=cur; if(Math.abs(cur)>peak) peak=Math.abs(cur);
+    idx=(idx+1)%period;
+  }
+  if(peak>0){ var norm=0.92/peak; for(var m=0;m<len;m++) data[m]*=norm; }
+  ksCache[key]=buf; return buf;
 }
-/* 簫：正弦+顫音，慢起慢收 */
+function pluckedString(freq, when, vol, dur, dest, bright){
+  if(!audioCtx) return;
+  var src=audioCtx.createBufferSource(); src.buffer=ksBuffer(freq,bright);
+  /* 古琴滑音入音：起音略低、滑上正音；每次幅度微隨機，不像機器對格 */
+  if(!bright){
+    src.playbackRate.setValueAtTime(0.982+Math.random()*0.006,when);
+    src.playbackRate.exponentialRampToValueAtTime(1,when+0.13);
+  }
+  var f=audioCtx.createBiquadFilter(); f.type="lowpass";
+  f.frequency.setValueAtTime(bright?3600:2400,when);
+  f.frequency.exponentialRampToValueAtTime(bright?1100:620,when+Math.min(dur,1.6));
+  /* 琴身共鳴峰 */
+  var body=audioCtx.createBiquadFilter(); body.type="peaking";
+  body.frequency.value=bright?620:340; body.Q.value=1.1; body.gain.value=3.5;
+  var g=audioCtx.createGain();
+  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+0.006);
+  g.gain.setValueAtTime(vol,when+Math.max(0.01,dur-0.35));
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  src.connect(f); f.connect(body); body.connect(g); g.connect(dest||sfxGain);
+  src.start(when); src.stop(when+dur+0.05);
+}
+/* 古琴撥弦 */
+function guqinNote(freq, when, vol, dur, dest){
+  pluckedString(freq, when, vol, dur, dest, false);
+}
+/* 笛子主旋律：多層泛音 + 全程氣聲 + 膜鳴亮邊 + 連音滑音（portamento）
+   + 顫音速率/深度每次微隨機——像真人吹奏，不像正弦波 MIDI */
+var lastDizi={freq:0,time:-9};
 function xiaoNote(freq, when, dur, vol){
   if(!audioCtx) return;
-  var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain(), g2=audioCtx.createGain();
-  var vib=audioCtx.createOscillator(), vibG=audioCtx.createGain();
-  o.type="sine"; o.frequency.setValueAtTime(freq*0.992,when);
-  o.frequency.exponentialRampToValueAtTime(freq,when+Math.min(0.18,dur*0.4));
-  o2.type="sine"; o2.frequency.value=freq*2; g2.gain.value=0.12;
-  vib.frequency.value=4.8; vibG.gain.setValueAtTime(0,when);
-  vibG.gain.linearRampToValueAtTime(9,when+Math.min(0.7,dur*0.8));
-  vib.connect(vibG); vibG.connect(o.detune);
-  var atk=Math.min(0.16,dur*0.35);
+  var g=audioCtx.createGain();
+  var pan=audioCtx.createStereoPanner?audioCtx.createStereoPanner():null;
+  if(pan){ pan.pan.value=-0.14; g.connect(pan); pan.connect(musicGain); }
+  else g.connect(musicGain);
+  var atk=Math.min(0.14,dur*0.32);
   g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+atk);
-  g.gain.setValueAtTime(vol,when+Math.max(atk,dur-0.25)); g.gain.linearRampToValueAtTime(0,when+dur);
-  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(musicGain);
-  noiseHit(when,Math.min(dur,0.5),vol*0.10,"bandpass",freq*2.2,freq*1.8,2.5,musicGain);
-  o.start(when); o2.start(when); vib.start(when);
-  o.stop(when+dur); o2.stop(when+dur); vib.stop(when+dur);
+  g.gain.setValueAtTime(vol,when+Math.max(atk,dur-0.28));
+  g.gain.linearRampToValueAtTime(0,when+dur);
+  /* 連音滑音：上一音未斷時從上一音高滑過來；斷句才從略低處入音 */
+  var glideFrom=(when-lastDizi.time<0.75 && lastDizi.freq>0)?lastDizi.freq:freq*0.994;
+  lastDizi={freq:freq,time:when+dur};
+  var vib=audioCtx.createOscillator(), vibG=audioCtx.createGain();
+  vib.frequency.value=4.6+Math.random()*1.1;
+  vibG.gain.setValueAtTime(0,when);
+  vibG.gain.linearRampToValueAtTime(7+Math.random()*6,when+Math.min(0.8,dur*0.85));
+  vib.connect(vibG);
+  [[1,1,"sine"],[2,0.15,"sine"],[3,0.045,"sine"],[4,0.016,"triangle"]].forEach(function(h){
+    var o=audioCtx.createOscillator(), og=audioCtx.createGain();
+    o.type=h[2];
+    o.frequency.setValueAtTime(glideFrom*h[0],when);
+    o.frequency.exponentialRampToValueAtTime(freq*h[0],when+0.09);
+    og.gain.value=h[1];
+    vibG.connect(o.detune);
+    o.connect(og); og.connect(g);
+    o.start(when); o.stop(when+dur+0.03);
+  });
+  vib.start(when); vib.stop(when+dur+0.03);
+  /* 氣聲：全程跟著音高走的窄帶噪聲，起音稍強、尾音漸弱 */
+  if(noiseBuf){
+    var ns=audioCtx.createBufferSource(); ns.buffer=noiseBuf; ns.loop=true;
+    ns.playbackRate.value=0.9+Math.random()*0.2;
+    var bf=audioCtx.createBiquadFilter(); bf.type="bandpass"; bf.Q.value=1.4;
+    bf.frequency.setValueAtTime(glideFrom*2.1,when);
+    bf.frequency.exponentialRampToValueAtTime(freq*2.1,when+0.1);
+    var ng=audioCtx.createGain();
+    ng.gain.setValueAtTime(0,when);
+    ng.gain.linearRampToValueAtTime(vol*0.34,when+0.05);
+    ng.gain.linearRampToValueAtTime(vol*0.15,when+dur*0.55);
+    ng.gain.linearRampToValueAtTime(0,when+dur);
+    ns.connect(bf); bf.connect(ng); ng.connect(g);
+    ns.start(when); ns.stop(when+dur+0.03);
+  }
 }
-/* 弦樂鋪底：雙振盪器微失諧 + 重低通 + 慢起慢收，像弦樂群長音 */
+/* 弦樂群奏：五個聲部微失諧、各自顫音、立體聲鋪開、帶一點弓噪，
+   濾波緩慢呼吸——像一整排弦樂手拉長音，不是單顆鋸齒波 */
 function stringPad(freq, when, dur, vol){
   if(!audioCtx) return;
   var g=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
-  f.type="lowpass"; f.frequency.setValueAtTime(620,when);
-  f.frequency.linearRampToValueAtTime(980,when+dur*0.5);
-  f.frequency.linearRampToValueAtTime(560,when+dur);
-  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+dur*0.35);
-  g.gain.setValueAtTime(vol,when+dur*0.7); g.gain.linearRampToValueAtTime(0,when+dur);
-  [-6,0,6].forEach(function(det){
-    var o=audioCtx.createOscillator(); o.type="sawtooth"; o.frequency.value=freq; o.detune.value=det;
-    o.connect(f); o.start(when); o.stop(when+dur);
-  });
+  f.type="lowpass"; f.Q.value=0.4;
+  f.frequency.setValueAtTime(640,when);
+  f.frequency.linearRampToValueAtTime(1050,when+dur*0.45);
+  f.frequency.linearRampToValueAtTime(580,when+dur);
+  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+dur*0.32);
+  g.gain.setValueAtTime(vol,when+dur*0.72); g.gain.linearRampToValueAtTime(0,when+dur);
   f.connect(g); g.connect(musicGain);
+  [-9,-4.5,0,4.5,9].forEach(function(det,i){
+    var o=audioCtx.createOscillator(); o.type="sawtooth"; o.frequency.value=freq;
+    o.detune.value=det+(Math.random()*3-1.5);
+    var vib=audioCtx.createOscillator(), vibG=audioCtx.createGain();
+    vib.frequency.value=4.4+Math.random()*1.3;
+    vibG.gain.setValueAtTime(0,when);
+    vibG.gain.linearRampToValueAtTime(5+Math.random()*4,when+dur*0.5);
+    vib.connect(vibG); vibG.connect(o.detune);
+    var og=audioCtx.createGain(); og.gain.value=0.5;
+    var pan=audioCtx.createStereoPanner?audioCtx.createStereoPanner():null;
+    o.connect(og);
+    if(pan){ pan.pan.value=(i-2)*0.32; og.connect(pan); pan.connect(f); }
+    else og.connect(f);
+    o.start(when+Math.random()*0.05); o.stop(when+dur+0.03);
+    vib.start(when); vib.stop(when+dur+0.03);
+  });
+  /* 弓毛噪聲：極輕，跟著長音包絡走 */
+  if(noiseBuf){
+    var ns=audioCtx.createBufferSource(); ns.buffer=noiseBuf; ns.loop=true;
+    var bf=audioCtx.createBiquadFilter(); bf.type="bandpass"; bf.frequency.value=1500; bf.Q.value=0.6;
+    var ng=audioCtx.createGain();
+    ng.gain.setValueAtTime(0,when);
+    ng.gain.linearRampToValueAtTime(vol*0.16,when+dur*0.35);
+    ng.gain.linearRampToValueAtTime(0,when+dur);
+    ns.connect(bf); bf.connect(ng); ng.connect(musicGain);
+    ns.start(when); ns.stop(when+dur+0.03);
+  }
 }
 function noiseHit(when, dur, vol, type, freq, freqEnd, q, dest){
   if(!audioCtx || !noiseBuf) return;
@@ -1928,37 +2039,34 @@ var XIAO_LINE=[62,59,55,57,62,59,55,57];
 var BASS_LINE=[50,47,43,45,50,47,43,45];
 var music={timer:null, step:0, nextTime:0};
 function musicStepDur(){ return (S && S.phase==="battle") ? 60/126/2 : 60/92/2; }
-/* 琵琶輪指/古箏快撥：短促亮音連打 */
+/* 琵琶快撥：物理撥弦亮音、短衰減，帶一點輪指的第二次輕觸 */
 function pipaNote(freq, when, vol){
-  if(!audioCtx) return;
-  var o=audioCtx.createOscillator(), o2=audioCtx.createOscillator(), g=audioCtx.createGain(), f=audioCtx.createBiquadFilter();
-  o.type="triangle"; o.frequency.value=freq;
-  o2.type="sine"; o2.frequency.value=freq*3.01;
-  f.type="lowpass"; f.frequency.setValueAtTime(2300,when); f.frequency.exponentialRampToValueAtTime(700,when+0.3);
-  g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(vol,when+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001,when+0.32);
-  o.connect(f); o2.connect(f); f.connect(g); g.connect(musicGain);
-  o.start(when); o2.start(when); o.stop(when+0.34); o2.stop(when+0.34);
+  pluckedString(freq, when, vol, 0.85, musicGain, true);
+  pluckedString(freq*2, when+0.045, vol*0.32, 0.5, musicGain, true);
 }
 function scheduleStep(step, when){
   var battle=S && S.phase==="battle";
   var dur=musicStepDur(), bar=Math.floor(step/8), beat=step%8;
   var note=MELODY[step];
+  /* 人性化：旋律聲部時值 ±9ms、力度 ±14% 微隨機，重拍自然加重——去除 MIDI 對格感 */
+  var jit=function(){ return (Math.random()-0.5)*0.018; };
+  var vel=function(){ return 0.86+Math.random()*0.28; };
+  var accent=beat%4===0?1.14:(beat%2===1?0.9:1);
   /* 笛子主旋律（連音、歌唱性），古琴只在重拍點綴和聲 */
   if(note>0){
-    xiaoNote(midiFreq(note), when, dur*2.1, battle?0.052:0.046);
-    if(beat%4===0) guqinNote(midiFreq(note-12), when, 0.075, dur*3.2, musicGain);
-    else if(beat===6) guqinNote(midiFreq(note), when, 0.045, dur*2.2, musicGain);
+    xiaoNote(midiFreq(note), when+jit(), dur*2.35, (battle?0.056:0.05)*accent*vel());
+    if(beat%4===0) guqinNote(midiFreq(note-12), when+jit(), 0.085*vel(), dur*3.4, musicGain);
+    else if(beat===6) guqinNote(midiFreq(note), when+jit(), 0.05*vel(), dur*2.4, musicGain);
   }
   /* 琵琶分解和弦：每小節三下輕撥，戰鬥時稍密但不吵 */
   var root=BASS_LINE[bar]+12;
   if(beat===0 || beat===3 || beat===6)
-    pipaNote(midiFreq(root+[0,7,14][beat===0?0:beat===3?1:2]), when, battle?0.05:0.038);
-  if(battle && beat===5) pipaNote(midiFreq(root+19), when, 0.03);
+    pipaNote(midiFreq(root+[0,7,14][beat===0?0:beat===3?1:2]), when+jit(), (battle?0.055:0.042)*vel());
+  if(battle && beat===5) pipaNote(midiFreq(root+19), when+jit(), 0.033*vel());
   if(beat===0){
     /* 弦樂鋪底（根音+五度）+ 古琴低音 */
-    stringPad(midiFreq(BASS_LINE[bar]+12), when, dur*8.6, 0.020);
-    stringPad(midiFreq(BASS_LINE[bar]+19), when, dur*8.6, 0.013);
+    stringPad(midiFreq(BASS_LINE[bar]+12), when, dur*8.6, 0.024);
+    stringPad(midiFreq(BASS_LINE[bar]+19), when, dur*8.6, 0.015);
     guqinNote(midiFreq(BASS_LINE[bar]), when, 0.13, dur*7, musicGain);
     drumHit(when, battle);
   }
@@ -2057,7 +2165,7 @@ function toast(msg, big){
   else if(/備戰區已滿|備戰區是空的|九宮格已滿/.test(text)) flashHud($("bench-label"),"hud-error");
   else if(/先派|先處理/.test(text)) flashHud($("btn-battle"),"hud-error");
   else if(/裝備|天師令/.test(text)) flashHud(document.querySelector('[data-tab="army"]'),"hud-pulse");
-  else if(/🪙|金幣|收入|回收/.test(text)) flashHud($("st-gold"),"hud-pulse");
+  else if(/🪙|金幣|收入|賣掉/.test(text)) flashHud($("st-gold"),"hud-pulse");
   else if(/合成|胡牌/.test(text)) flashHud($("bench-label"),"hud-pulse");
 }
 </script>
@@ -2224,7 +2332,7 @@ function renderStats(){
   } else {
     pl.innerHTML="<span>三軍進度：已勝 "+S.wins+" / 12 場 · 連勝 "+Math.max(0,S.streak)+" · 軍令輪替：騎兵衝陣 → 步兵車輪 → 遠程攻城</span>";
   }
-  $("btn-levelup").innerHTML= S.level>=5? "主公已滿級" : coinify("升級主公 🪙"+levelUpCost());
+  $("btn-levelup").innerHTML= S.level>=5? "主公已滿級" : coinify("升級主公 🪙"+levelUpCost())+'<span class="lvlup-note">名將機率↑</span>';
   $("btn-levelup").disabled = S.level>=5 || S.phase!=="prep";
   $("btn-lock").textContent= S.shopLocked? "🔒 商店已鎖定" : "鎖定商店";
 }
@@ -2466,16 +2574,26 @@ function renderBench(){
     var bd=$("btn-deploy-first"); if(bd) bd.addEventListener("click", deploySelectedToFirstEmpty);
     var bu2=$("btn-unequip"); if(bu2) bu2.addEventListener("click", unequipSelected);
     $("btn-sell").disabled = S.phase!=="prep";
-    $("btn-sell").innerHTML=coinify("回收 "+g.name+"（🪙"+sellValue(u)+"）");
+    $("btn-sell").innerHTML=coinify("賣掉 "+g.name+"（🪙"+sellValue(u)+"）");
   } else if(S.selected && S.selected.kind==="equip"){
     info.className="selected-info show";
     info.innerHTML="<b>"+S.selected.name+"</b>"
       +'<span class="info-actions"><button class="btn small" id="btn-equip-goto">去招募頁穿上陣武將</button></span>';
     var bg=$("btn-equip-goto"); if(bg) bg.addEventListener("click", function(){ showPage("shop"); });
-    $("btn-sell").disabled=true; $("btn-sell").textContent="回收選取武將";
+    $("btn-sell").disabled=true; $("btn-sell").textContent="賣掉選取武將";
   } else {
     info.className="selected-info"; info.innerHTML="";
-    $("btn-sell").disabled=true; $("btn-sell").textContent="回收選取武將";
+    $("btn-sell").disabled=true; $("btn-sell").textContent="賣掉選取武將";
+  }
+  /* 主畫面賣將膠囊：選取武將才出現，顯示金額 */
+  var sm=$("btn-sell-main");
+  if(sm){
+    var su=selectedUnit();
+    if(su && S.phase==="prep"){
+      sm.className="sell-pill show";
+      sm.innerHTML=coinify("賣掉 "+genOf(su).name+" 🪙"+sellValue(su));
+      sm.setAttribute("aria-label","賣掉"+genOf(su).name+"，得"+sellValue(su)+"金幣");
+    } else { sm.className="sell-pill"; sm.innerHTML=""; }
   }
 }
 function renderEquips(){
@@ -2590,8 +2708,8 @@ function buyGeneral(i){
   if(S.phase!=="prep") return;
   var id=S.shop[i]; if(id===null) return;
   var g=GENERALS[id];
-  if(S.gold<g.cost){ toast("金幣不足，回收不用卡或存錢吃利息"); return; }
-  if(firstEmptyBench()<0){ toast("備戰區已滿，先上陣或回收"); return; }
+  if(S.gold<g.cost){ toast("金幣不足，賣掉不用武將或存錢吃利息"); return; }
+  if(firstEmptyBench()<0){ toast("備戰區已滿，先上陣或賣掉"); return; }
   S.gold-=g.cost; S.shop[i]=null;
   ensureAudio(); pluck(pick(PENTA),0.09,1.2);
   addToBench(makeUnit(id,1));
@@ -3539,26 +3657,46 @@ $("btn-levelup").addEventListener("click", function(){
   pluck(440,0.1,1.4); renderAll();
 });
 $("btn-auto").addEventListener("click", autoDeploy);
-$("btn-sell").addEventListener("click", function(){
+function sellSelected(){
   if(S.phase!=="prep") return;
   var u=selectedUnit(); if(!u) return;
   var val=sellValue(u);
   if(S.selected.kind==="bench") S.bench[S.selected.index]=null; else S.board[S.selected.index]=null;
   if(u.equip) S.equips.push(u.equip);
   S.gold+=val; S.selected=null;
-  toast(genOf(u).name+" 回收，🪙+"+val);
+  toast("已賣掉 "+genOf(u).name+"，🪙+"+val);
   pluck(220,0.07,0.9); renderAll();
-});
+}
+$("btn-sell").addEventListener("click", sellSelected);
+$("btn-sell-main").addEventListener("click", sellSelected);
+/* 賣掉備戰區全部：先按一次變確認態（顯示人數與金額），3 秒內再按才真的賣，防誤按 */
+var sellAllArm={until:0,total:-1,timer:null};
+function resetSellAllBtn(){
+  sellAllArm.until=0; sellAllArm.total=-1;
+  if(sellAllArm.timer) clearTimeout(sellAllArm.timer);
+  var b=$("btn-bench-sellall"); b.classList.remove("armed"); b.textContent="賣掉備戰區全部";
+}
 $("btn-bench-sellall").addEventListener("click", function(){
   if(S.phase!=="prep") return;
-  var total=0;
+  var total=0, count=0;
+  S.bench.forEach(function(u){ if(u){ total+=sellValue(u); count++; } });
+  if(!total){ resetSellAllBtn(); toast("備戰區是空的"); return; }
+  if(Date.now()>sellAllArm.until || sellAllArm.total!==total){
+    sellAllArm.until=Date.now()+3000; sellAllArm.total=total;
+    var b=$("btn-bench-sellall");
+    b.classList.add("armed");
+    b.innerHTML=coinify("確定賣掉備戰 "+count+" 將？🪙"+total);
+    if(sellAllArm.timer) clearTimeout(sellAllArm.timer);
+    sellAllArm.timer=setTimeout(resetSellAllBtn,3000);
+    return;
+  }
+  resetSellAllBtn();
   S.bench.forEach(function(u,i){
-    if(u){ total+=sellValue(u); if(u.equip) S.equips.push(u.equip); S.bench[i]=null; }
+    if(u){ if(u.equip) S.equips.push(u.equip); S.bench[i]=null; }
   });
-  if(!total){ toast("備戰區是空的"); return; }
   S.gold+=total; S.selected=null;
-  toast("備戰區回收完畢，🪙+"+total);
-  renderAll();
+  toast("備戰區已全數賣掉，🪙+"+total);
+  pluck(220,0.07,0.9); renderAll();
 });
 $("btn-battle").addEventListener("click", function(){
   ensureAudio();
