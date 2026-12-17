@@ -994,6 +994,66 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 .cell .statbar{height:18px;line-height:18px;font-size:11px}
 .minicell{height:38px}
 .synergy{flex:0 0 auto}
+
+/* ===== 佈陣最大化：事件/招募縮小、金錢放大、安全區不遮頂欄 =====
+   高度分配（390×844、事件待處理）：頂欄44 + 事件~75(9%) + 佈陣~469
+   （九宮格每格約117×119，接近正方形）+ 招募~179(21%) + 底部56。
+   全螢幕加入主畫面時 env(safe-area-inset-*) 會吃掉上下空間，
+   事件/招募/備戰列按安全區總量等比再縮，九宮格不被壓扁。 */
+:root{--safe-y:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px))}
+.wrap{padding-top:calc(4px + env(safe-area-inset-top,0px))}
+/* 頂部資源列：金錢最大最醒目，回合/體力/民心/士氣同列可見 */
+.topbar{height:44px;gap:6px;padding:5px 7px;overflow:visible}
+.topbar .stat{min-width:0;flex:0 1 auto}
+.topbar .stat b{font-size:13px;white-space:nowrap}
+.topbar .stat-gold{flex:0 0 auto;background:linear-gradient(180deg,rgba(230,200,122,.30),rgba(201,162,75,.16));
+  border:1px solid rgba(230,200,122,.75);border-radius:99px;padding:2px 11px 2px 7px}
+.topbar #st-gold{font-size:20px;line-height:1.25;color:var(--gold2);letter-spacing:.02em}
+.topbar #st-gold .coin-lg{width:1.35em;height:1.35em;vertical-align:-.34em}
+.menubtn{width:38px;height:34px;min-height:34px}
+@media (max-width:560px){.brand{display:none}}
+@media (max-width:430px){
+  .topbar{gap:5px}
+  .topbar .stat:has(#st-level){display:none}
+}
+@media (max-width:380px){
+  .topbar{gap:4px;padding:5px 5px}
+  .topbar .stat b{font-size:12px}
+  .topbar #st-gold{font-size:18px}
+  .menubtn{width:34px}
+}
+/* 事件：標題+說明一行省略，選項一行名+一行效果，總高約螢幕 9% */
+#event-panel.pending{padding:6px 9px}
+#event-panel.pending .event-line{display:flex;align-items:baseline;gap:7px;min-width:0}
+#event-panel.pending h2{flex:0 0 auto;display:block;font-size:13.5px;line-height:1.35;margin:0;white-space:nowrap}
+#event-panel.pending .sub{flex:1 1 auto;min-width:0;display:block;font-size:12.5px;line-height:1.35;
+  color:var(--text);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#event-panel.pending .event-choices{margin-top:5px;gap:6px}
+#event-panel.pending .choice-btn{min-height:calc(40px - var(--safe-y)*.08);padding:3px 2px;line-height:1.3;overflow:hidden}
+#event-panel.pending .choice-btn b{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#event-panel.pending .choice-btn>span{display:block;font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#event-panel.pending .choice-btn .coin{display:inline-block}
+/* 佈陣：吃掉全部剩餘高度，九宮格滿版大格 */
+.page[data-page="shop"]>.roster-panel{flex:1 1 auto;min-height:0}
+.roster-head h2{font-size:15px}
+.left-rail .rail-chip{height:22px}
+.bench-rail{height:calc(34px - var(--safe-y)*.08)}
+#shop-bench{grid-auto-rows:calc(34px - var(--safe-y)*.08)}
+#shop-bench .rostercell,
+.page[data-page="shop"]:has(#event-panel.pending) #shop-bench .rostercell{height:calc(34px - var(--safe-y)*.08)}
+.bond-line{height:20px;margin-top:4px}
+/* 招募：人像壓矮、卡底一行、操作列壓矮，總高約螢幕 21% */
+.shop-head h2{font-size:15px;line-height:1.3}
+.shopcard .portrait-wrap,
+.page[data-page="shop"]:has(#event-panel.pending) .shopcard .portrait-wrap{
+  height:calc(clamp(74px,9.8dvh,86px) - var(--safe-y)*.24)}
+.shopcard.sold{min-height:calc(clamp(74px,9.8dvh,86px) - var(--safe-y)*.24 + 24px)}
+.shop-foot{height:24px}
+.shop-actions{margin-top:5px}
+.shop-actions .btn{min-height:calc(32px - var(--safe-y)*.06);font-size:12.5px}
+/* 提示框移到底部導覽上方，不遮頂部資源列 */
+.toast{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(16px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -1004,7 +1064,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
       <div><h1 class="calli">字走三國</h1><small>復 刻 原 型</small></div>
     </div>
     <div class="stat"><b id="st-round">第 1 回合</b><span id="st-mode">主線討伐</span></div>
-    <div class="stat"><b class="gold" id="st-gold" title="金幣"><span class="coin coin-lg" aria-hidden="true"></span>10</b><span id="st-income">收入 +5</span></div>
+    <div class="stat stat-gold"><b class="gold" id="st-gold" title="目前金幣"><span class="coin coin-lg" aria-hidden="true"></span>10</b><span id="st-income">收入 +5</span></div>
     <div class="stat"><b id="st-hp">❤ 20</b><span>主公體力</span></div>
     <div class="stat"><b id="st-level">Lv.1</b><span>主公等級</span></div>
     <div class="stat"><b id="st-minxin">民心 30</b><div class="meter"><i id="meter-minxin" style="width:30%"></i></div></div>
@@ -2012,10 +2072,10 @@ function renderEvent(){
   var panel=$("event-panel");
   panel.className="panel event-card "+(S.event?"pending":"done");
   if(S.event){
-    panel.innerHTML="<h2>雞肋事件 · "+esc(S.event.title)+"</h2><p class='sub' style='font-size:14px;color:var(--text)'>"+esc(S.event.text)+"</p>"
+    panel.innerHTML="<div class='event-line'><h2>雞肋事件 · "+esc(S.event.title)+"</h2><p class='sub'>"+esc(S.event.text)+"</p></div>"
       +'<div class="event-choices">'+S.event.choices.map(function(c,i){
         var afford=!c.cost || S.gold>=c.cost;
-        return '<button class="choice-btn" data-choice="'+i+'" '+(afford?"":"disabled")+'><b>'+esc(c.label)+'</b><span>'+esc(c.desc)+(afford?"":"（金幣不足）")+'</span></button>';
+        return '<button class="choice-btn" data-choice="'+i+'" '+(afford?"":"disabled")+'><b>'+esc(c.label)+'</b><span>'+esc(c.desc)+(afford?"":"（不足）")+'</span></button>';
       }).join("")+"</div>";
     panel.querySelectorAll("[data-choice]").forEach(function(el){
       el.addEventListener("click", function(){ chooseEvent(parseInt(el.getAttribute("data-choice"),10)); });
