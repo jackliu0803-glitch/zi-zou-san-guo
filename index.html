@@ -912,6 +912,88 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
 .cell .statbar{font-size:9px;letter-spacing:0;padding:0 2px}
 /* 軍備頁備戰卡直式 */
 .benchcell{height:auto;aspect-ratio:82/100}
+
+/* ===== 照原版版面重排：滿版大格、一屏看完、不切字 =====
+   資源細條 → 事件橫幅 → 我軍九宮格（最大）→ 備戰列 → 招募三卡 → 底部導覽 */
+.wrap{padding:4px 6px 0}
+.topbar{height:42px}
+@media (max-width:400px){.stat b{font-size:12px}.topbar{gap:4px}}
+.page[data-page="shop"]{gap:6px;overflow:hidden;padding-bottom:0}
+.page[data-page="shop"]>.panel{flex:0 0 auto;padding:6px 8px}
+#event-panel.done{display:none}
+/* 事件：壓成一條橫幅 + 三個小按鈕 */
+#event-panel.pending{padding:6px 9px 7px;line-height:1.35}
+#event-panel.pending h2{display:inline;font-size:13.5px;margin:0 6px 0 0;white-space:nowrap}
+#event-panel.pending .sub{display:inline;font-size:12px;margin:0;white-space:normal}
+#event-panel.pending .event-choices{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+#event-panel.pending .choice-btn{min-height:44px;padding:4px 2px;text-align:center;line-height:1.3}
+#event-panel.pending .choice-btn b{font-size:13px;line-height:1.3}
+#event-panel.pending .choice-btn span{display:block;font-size:10px;line-height:1.35;word-break:keep-all}
+/* 我軍陣容：吃掉剩餘高度，九宮格滿版寬大格 */
+.page[data-page="shop"]>.roster-panel{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.page[data-page="shop"]:has(#event-panel.pending) .ninecell{height:auto}
+.page[data-page="shop"]:has(#event-panel.pending) .shopcard .portrait-wrap{height:clamp(90px,11.6dvh,108px)}
+.page[data-page="shop"]:has(#event-panel.pending) #shop-bench .rostercell{height:38px}
+.roster-head{flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;gap:7px;line-height:1.3}
+.roster-head h2{font-size:16px}
+.roster-head .rcount{font-size:11.5px}
+.roster-head .rfactions{font-size:11.5px;margin-left:auto}
+.roster-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:5px;margin-top:4px}
+/* 兵種計數：9 個一行完整顯示 */
+.left-rail{order:1;flex:0 0 auto;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:none;gap:3px}
+.rail-chip{height:24px;flex-direction:row;gap:1px;padding:0;white-space:nowrap;font-size:10px;border-radius:6px}
+.rail-chip b{font-size:13.5px}
+.rail-chip i{display:none}
+/* 九宮格：3 欄滿版，每格約 30% 螢幕寬、接近正方形，人像滿格 */
+.ninegrid{order:2;flex:1 1 auto;min-height:0;width:100%;margin:0;gap:5px;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.ninecell{height:auto;min-height:0;border-radius:8px}
+.ninecell .vname{font-size:15px;top:5px;left:5px}
+.ninecell .vname.long{font-size:12.5px}
+.ninecell .typebox{top:5px;right:5px;padding:1px 7px}
+.ninecell .typebox b{font-size:11px}
+.ninecell .typebox i{font-size:12.5px}
+.ninecell .statbar{height:19px;line-height:19px;font-size:11.5px}
+.ninecell .unit .stars{top:29px;right:6px}
+.ninecell.locked{font-size:16px}
+.ninecell .portrait-wrap img,.shopcard .portrait-wrap img{object-position:50% 8%}
+/* 備戰列：一條橫列 */
+.bench-rail{order:3;flex:0 0 auto;flex-direction:row;align-items:stretch;gap:5px;height:38px}
+.bench-label{flex:0 0 30px;font-size:11px;writing-mode:horizontal-tb;letter-spacing:0;line-height:1.3;padding:3px 0}
+#shop-bench{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:38px;gap:4px}
+#shop-bench .rostercell{height:38px;border-radius:6px}
+.bond-line{flex:0 0 auto;height:21px;margin-top:5px;align-items:center}
+.page[data-page="shop"]:has(#event-panel.pending) .bond-line{display:none}
+/* 招募：三張等寬滿版，人像佔卡面七成以上，下方只一行 */
+.shop-panel{flex:0 0 auto}
+.shop-head{line-height:1.3}
+.shop-head h2{font-size:16px}
+.shop{width:100%;margin:4px 0 0;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.shopcard{padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:9px}
+.shopcard .portrait-wrap{position:relative;inset:auto;width:100%;flex:0 0 auto;
+  height:clamp(90px,11.6dvh,108px)}
+.shopcard .typebox{top:5px;right:5px;padding:1px 7px}
+.shopcard .rec-badge{top:30px;right:5px}
+.shopcard .statbar{height:19px;line-height:19px;font-size:11.5px}
+.shop-foot{display:flex;align-items:center;gap:2px;height:26px;padding:0 3px;width:100%;
+  white-space:nowrap;line-height:1}
+.shop-foot .name{font-size:12px;font-weight:900;margin:0;letter-spacing:0;flex:0 0 auto}
+.shopcard.f-魏 .shop-foot .name{color:var(--wei)}.shopcard.f-蜀 .shop-foot .name{color:var(--shu)}.shopcard.f-吳 .shop-foot .name{color:var(--wu)}.shopcard.f-群 .shop-foot .name{color:var(--qun)}
+.shop-foot .price{font-size:11.5px;font-weight:900;color:#8a6a1c;margin:0;flex:0 0 auto}
+.shop-foot .price.cant{color:var(--bad)}
+.shop-foot .rel-tag{margin-left:auto;font-size:8px;font-weight:700;padding:1px 3px;line-height:1.55;flex:0 0 auto}
+.shopcard.sold{min-height:calc(clamp(90px,11.6dvh,108px) + 26px);align-items:center;justify-content:center}
+.shop-actions{margin-top:5px;gap:5px;flex-wrap:nowrap}
+.shop-actions .btn{flex:1;min-height:34px;padding:4px 2px;font-size:12.5px;white-space:nowrap}
+/* 對陣頁同步滿版大格 */
+.gridwrap{flex:1 1 auto;min-height:0}
+.board.enemy,.board.player{width:100%;height:100%;padding:5px;gap:5px;
+  grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.cell{height:auto;min-height:0;aspect-ratio:auto;border-radius:8px}
+.cell .vname{font-size:14px}
+.cell .statbar{height:18px;line-height:18px;font-size:11px}
+.minicell{height:38px}
+.synergy{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -972,7 +1054,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
     <section class="page" data-page="shop" aria-label="招募">
       <section class="panel event-card" id="event-panel"></section>
 
-      <section class="panel" aria-label="我軍陣容">
+      <section class="panel roster-panel" aria-label="我軍陣容">
         <div class="roster-head">
           <h2>我軍陣容</h2>
           <span class="rcount" id="roster-count"></span>
@@ -986,7 +1068,7 @@ body.battling .minibench,body.battling .synergy{visibility:hidden}
         <div class="bond-line"><span class="line-label">羈絆</span><div class="bond-chips" id="shop-bonds"></div></div>
       </section>
 
-      <section class="panel">
+      <section class="panel shop-panel">
         <div class="shop-head"><h2>招募</h2></div>
         <div class="shop" id="shop"></div>
         <div class="shop-actions">
@@ -1801,24 +1883,24 @@ function candidateInfo(g){
     score+=16;
   }
   var after=typeDep+1;
-  if(after===3){ tags.push({t:g.type+typeDep+"→3開技", cls:"hot"}); score+=36; }
-  else if(after===6){ tags.push({t:g.type+typeDep+"→6強化", cls:"hot"}); score+=36; }
+  if(after===3){ tags.push({t:g.type+"開技", cls:"hot"}); score+=36; }
+  else if(after===6){ tags.push({t:g.type+"強化", cls:"hot"}); score+=36; }
   else if(after<3){ tags.push({t:g.type+typeDep+"→"+after, cls:after===2?"warm":""}); score+=after===2?10:4; }
   else if(after<6){ tags.push({t:g.type+typeDep+"→"+after, cls:after===5?"warm":""}); score+=after===5?10:4; }
   else tags.push({t:g.type+typeDep+"→"+after+"✓", cls:""});
   BONDS.forEach(function(b){
     if(b.members.indexOf(g.name)<0) return;
-    if(depNames[g.name]){ tags.push({t:b.name+"在陣", cls:"dim"}); return; }
-    if(ownedNames[g.name]){ tags.push({t:b.name+"備戰有", cls:"dim"}); return; }
+    if(depNames[g.name]){ tags.push({t:"已在陣", cls:"dim"}); return; }
+    if(ownedNames[g.name]){ tags.push({t:"備戰有", cls:"dim"}); return; }
     var have=b.members.filter(function(m){ return depNames[m]; }).length;
     var nextTier=null;
     b.tiers.forEach(function(t){ if(nextTier===null && have<t) nextTier=t; });
     if(nextTier!==null && have+1>=nextTier){
-      tags.push({t:b.name+"啟動", cls:"hot"}); score+=40;
+      tags.push({t:"羈絆啟動", cls:"hot"}); score+=40;
     } else if(have>0){
-      tags.push({t:b.name+" "+have+"→"+(have+1), cls:"warm"}); score+=13;
+      tags.push({t:b.name.slice(0,2)+"→"+(have+1), cls:"warm"}); score+=13;
     } else {
-      tags.push({t:b.name+"成員", cls:""}); score+=5;
+      tags.push({t:b.name, cls:""}); score+=5;
     }
   });
   if(g.cost>=5){ tags.push({t:"絕品", cls:"warm"}); score+=8; }
@@ -1845,15 +1927,13 @@ function renderShop(){
     return '<button class="shopcard f-'+g.faction+" "+rar.cls+(badge?" recommended":"")+'" data-shop="'+i
       +'" aria-label="招募'+g.name+'，'+rar.name+"色"+rar.label+'，'+g.cost+'金幣'+(badge?"，推薦":"")+"。與我軍關係："+relText+'">'
       +'<span class="portrait-wrap">'+portraitSVG(g,"shop"+i)
-      +'<span class="vname'+(g.name.length>=4?" long":"")+'">'+g.name+'</span>'
       +badge
       +'<span class="typebox"><b>'+g.cost+'</b><i>'+g.type+'</i></span>'
       +'<span class="statbar">攻'+st.atk+' 體'+st.hp+'</span></span>'
-      +'<div class="shop-main"><span class="name"><span class="fdot fdot-'+g.faction+'"></span>'+g.name+'</span>'
-      +'<span class="price'+(afford?"":" cant")+'">'+COIN_HTML+' '+g.cost+(afford?"":" 不足")+'</span></div>'
-      +'<div class="rel-tags">'+info.tags.map(function(x){
-          return '<span class="rel-tag '+x.cls+'">'+x.t+'</span>';
-        }).join("")+'</div></button>';
+      +'<div class="shop-foot"><span class="name">'+g.name+'</span>'
+      +'<span class="price'+(afford?"":" cant")+'">'+COIN_HTML+g.cost+'</span>'
+      +(info.tags.length?'<span class="rel-tag '+info.tags[0].cls+'">'+info.tags[0].t+'</span>':"")
+      +'</div></button>';
   }).join("");
   $("shop").querySelectorAll("[data-shop]").forEach(function(el){
     el.addEventListener("click", function(){ buyGeneral(parseInt(el.getAttribute("data-shop"),10)); });
