@@ -1241,6 +1241,16 @@ body.battling .minibench,body.battling .synergy{display:none}
 body.battling .toast{display:none !important}
 .floatnum{font-size:15px}
 .floatnum.crit{font-size:19px}
+
+/* ===== 所有動作不再跳出說明框擋畫面：回饋靠格子高亮、數字變化、HUD 閃動 ===== */
+.toast,.toast.show,.toast.big{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;opacity:0;pointer-events:none;box-shadow:none}
+@keyframes hudshake{0%,100%{transform:translateX(0)}20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes hudflash{0%{filter:brightness(2)}100%{filter:brightness(1)}}
+.hud-error{animation:hudshake .4s ease-in-out;color:#ff9d8a !important}
+.hud-pulse{animation:hudflash .7s ease-out}
+#st-gold.hud-error,#st-gold.hud-pulse{display:inline-block}
+@media (prefers-reduced-motion:reduce){.hud-error,.hud-pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -1939,10 +1949,22 @@ function playDeathSfx(){
   var t=audioCtx.currentTime;
   toneHit(160,52,0.55,0.22,"sine"); noiseHit(t,0.5,0.1,"bandpass",1200,300,1.1);
 }
+function flashHud(el, cls){
+  if(!el) return;
+  el.classList.remove("hud-error","hud-pulse"); void el.offsetWidth;
+  el.classList.add(cls);
+  clearTimeout(el._hudT); el._hudT=setTimeout(function(){ el.classList.remove(cls); }, 750);
+}
 function toast(msg, big){
-  if(typeof S!=="undefined" && S && S.phase==="battle" && !big) return;
-  var el=$("toast"); el.innerHTML=coinify(String(msg).replace(/&/g,"&amp;").replace(/</g,"&lt;")); el.className="toast show"+(big?" big":"");
-  clearTimeout(toast._t); toast._t=setTimeout(function(){ el.className="toast"; }, big?2200:1700);
+  /* 不跳出說明框擋畫面：訊息只進 aria-live 供讀屏，畫面回饋靠格子高亮、數字變化與 HUD 閃動 */
+  var text=String(msg);
+  var el=$("toast"); if(el) el.textContent=text.replace(/🪙/g,"金幣");
+  if(/金幣不足|需要🪙|升級需要/.test(text)) flashHud($("st-gold"),"hud-error");
+  else if(/備戰區已滿|備戰區是空的|九宮格已滿/.test(text)) flashHud($("bench-label"),"hud-error");
+  else if(/先派|先處理/.test(text)) flashHud($("btn-battle"),"hud-error");
+  else if(/裝備|天師令/.test(text)) flashHud(document.querySelector('[data-tab="army"]'),"hud-pulse");
+  else if(/🪙|金幣|收入|回收/.test(text)) flashHud($("st-gold"),"hud-pulse");
+  else if(/合成|胡牌/.test(text)) flashHud($("bench-label"),"hud-pulse");
 }
 </script>
 <script>
@@ -2125,9 +2147,9 @@ function renderBoards(battle){
   var dep=deployedUnits().length, cap=S.unlocked.filter(Boolean).length;
   var su = (!battle && S.selected && (S.selected.kind==="bench"||S.selected.kind==="board")) ? selectedUnit() : null;
   $("deploy-hint").textContent = battle? "交鋒中"
-    : su? "已選"+genOf(su).name+" → 點金色空格上場，或直接拖曳"
-    : (S.selected && S.selected.kind==="equip")? "已選裝備 → 點武將穿上"
-    : dep+" / "+cap+" · 拖曳武將佈置（或點選再點格）";
+    : su? "已選"+genOf(su).name
+    : (S.selected && S.selected.kind==="equip")? "已選裝備"
+    : dep+" / "+cap;
 }
 function renderSynergy(){
   var units=deployedUnits(), syn=computeSynergy(units), html="";
@@ -2185,9 +2207,7 @@ function renderShopRoster(){
     el.addEventListener("click", function(){ onBoardCell(parseInt(el.getAttribute("data-shopcell"),10)); });
   });
   /* 備戰列：可點選上陣 */
-  var selBenchUnit=(S.selected && S.selected.kind==="bench")?selectedUnit():null;
-  $("bench-label").innerHTML="<b>備戰 "+bench.length+"/8</b><span>"
-    +(selBenchUnit? "已選"+genOf(selBenchUnit).name+"→點空格上場" : "拖曳或點選上場")+"</span>";
+  $("bench-label").innerHTML="<b>備戰 "+bench.length+"/8</b>";
   $("shop-bench").innerHTML=S.bench.map(function(u,i){ return rosterCellHTML(u,"bench",false,i); }).join("");
   $("shop-bench").querySelectorAll("[data-shopbench]").forEach(function(el){
     el.addEventListener("click", function(){ onBenchCell(parseInt(el.getAttribute("data-shopbench"),10)); });
