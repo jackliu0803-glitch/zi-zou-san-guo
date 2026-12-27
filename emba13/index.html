@@ -109,7 +109,7 @@ function vToday(){
  const dep=live('deposit').reduce((s,i)=>s+ +i.amount,0);
  const exp=live('expense').filter(i=>!i.planned).reduce((s,i)=>s+ +i.amount,0);
  $('#app').innerHTML=`
- <div class="card hero"><div class="lbl">2027/1/25 嘉義火車站集合</div><div class="big">${countdown()}</div><div>兩家八口・傳奇13畢旅大作戰</div></div>
+ <div class="card hero"><div class="lbl">2027/1/25 嘉義火車站集合</div><div class="big">${countdown()}</div><div>傳奇13八人畢旅大作戰</div></div>
  <div class="card"><h2 style="margin-top:0">今日簡報</h2>
  <div class="row"><span>公費已收</span><b>$${dep.toLocaleString()} / $40,000</b></div>
  <div class="row"><span>已支出</span><b>$${exp.toLocaleString()}</b></div>
