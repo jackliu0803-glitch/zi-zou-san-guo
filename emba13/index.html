@@ -34,11 +34,12 @@ button{font-family:inherit}
 .field:focus{outline:none;box-shadow:0 0 0 3px rgba(245,158,11,.45)}
 .label{display:block;font-size:13px;font-weight:800;color:var(--dim);margin:0 0 4px}
 header{position:sticky;top:0;z-index:40;background:var(--accent);color:#fff;border-bottom:2.5px solid var(--border);padding-top:env(safe-area-inset-top)}
-.hwrap{max-width:768px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.hwrap{max-width:768px;margin:0 auto;padding:12px 14px;display:flex;align-items:center;gap:8px}
 .hwrap .ttl{flex:1;min-width:0}
 .hwrap h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hwrap .sub{font-size:12px;font-weight:700;opacity:.9;white-space:nowrap}
-#meBtn{flex:none;padding:6px 12px;font-size:14px}
+.hwrap .sub{font-size:12px;font-weight:700;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#meBtn{flex:none;padding:6px 10px;font-size:14px;white-space:nowrap}
+@media(max-width:430px){.hwrap h1{font-size:17px}.hwrap .sub{font-size:11px;letter-spacing:-.02em}#meBtn{font-size:13px;padding:6px 9px}}
 .avatar{border-radius:50%;border:2.5px solid var(--border);color:#fff;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}
 main{max-width:768px;margin:0 auto;padding:16px 16px 128px}
 .stack>*+*{margin-top:20px}.stack4>*+*{margin-top:16px}.stack6>*+*{margin-top:24px}
@@ -86,9 +87,11 @@ main{max-width:768px;margin:0 auto;padding:16px 16px 128px}
 .btnrow .chip.act{flex:1 1 0;min-width:0;justify-content:center;padding:6px 2px;white-space:nowrap}
 .btnrow .chip.act svg{flex:none}
 .big-orange{width:100%;min-height:56px;font-size:18px}
-.ovgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:4px}
-.ovgrid .k{font-size:14px;font-weight:900;opacity:.9}
-.ovgrid .v{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.ovgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;margin-top:4px}
+.ovgrid>div{min-width:0}
+.ovgrid .k{font-size:14px;font-weight:900;opacity:.9;white-space:nowrap}
+.ovgrid .v{font-size:clamp(17px,5.4vw,24px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.03em}
+@media(max-width:430px){.green-card.pad{padding:14px 12px}.ovgrid .k{font-size:13px}}
 .progress{height:16px;border-radius:999px;border:2px solid var(--border);background:rgba(0,0,0,.35);overflow:hidden;margin-top:12px}
 .progress i{display:block;height:100%;background:var(--mustard)}
 .listrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px dashed var(--surface2)}
@@ -262,7 +265,7 @@ function ledgerCalc(){
  const totalDep=dep.reduce((s,i)=>s+ +i.amount,0);
  const fundExp=exp.filter(i=>i.payer==='fund').reduce((s,i)=>s+ +i.amount,0);
  const totalExp=exp.reduce((s,i)=>s+ +i.amount,0);
- return{dep,exp,totalDep,fundExp,totalExp,balance:totalDep-fundExp};
+ return{dep,exp,totalDep,fundExp,totalExp,balance:totalDep-totalExp};
 }
 function vLedger(){
  const{dep,exp,totalDep,totalExp,balance}=ledgerCalc();
