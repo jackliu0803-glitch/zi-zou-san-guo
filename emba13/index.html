@@ -126,7 +126,7 @@ nav button.on{color:var(--accent2)}
 .done{color:var(--dim);text-decoration:line-through}
 svg{display:block}
 /* 跳行邏輯：詞組不拆、避免單字落行 */
-body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 h1,h2,h3,.ev h3,.brief-row b,.nextstrip b,.hero h1{text-wrap:balance}
 p,.weather,.dim,.small,.packrow span{text-wrap:pretty}
 .btn,.chip,.shortcut,.duo .k,.duo .s,.names button,.label,.sheet-head h2,.dayhead .chip,.listrow b,.entry b{white-space:nowrap}
@@ -151,6 +151,17 @@ main,.hwrap,.nwrap{width:100%}
 .dayhead .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .page-head h1{min-width:0}
 .timeline{max-width:100%}
+.btn,.chip,.mchip,.shortcut,.field{max-width:100%}
+.shortcut,.duo .s,.names button{overflow:hidden}
+.timelabel{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+.sheet{max-width:min(512px,100vw)}
+@media(max-width:430px){
+ main{padding:14px 14px 128px}
+ .timeline{margin-left:6px;padding-left:16px}
+ .timeline li::before{left:-25px}
+ .padsm{padding:12px}
+ .ev{gap:10px}
+}
 </style>
 </head>
 <body>
