@@ -125,6 +125,19 @@ nav button.on{color:var(--accent2)}
 .packrow input{width:24px;height:24px;accent-color:var(--accent);flex:none}
 .done{color:var(--dim);text-decoration:line-through}
 svg{display:block}
+/* 跳行邏輯：詞組不拆、避免單字落行 */
+body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+h1,h2,h3,.ev h3,.brief-row b,.nextstrip b,.hero h1{text-wrap:balance}
+p,.weather,.dim,.small,.packrow span{text-wrap:pretty}
+.btn,.chip,.shortcut,.duo .k,.duo .s,.names button,.label,.sheet-head h2,.dayhead .chip,.listrow b,.entry b{white-space:nowrap}
+.duo .s{font-size:clamp(10px,3vw,12px)}
+.nextstrip{gap:10px;padding:12px 14px}
+.nextstrip .timepill{padding:2px 8px}
+.nextstrip .dim{white-space:nowrap}
+.brief-row{gap:10px}
+.brief-row>span:last-child{flex:1;min-width:0}
+.toast{max-width:92vw;text-align:center}
+@media(max-width:430px){.shortcut{font-size:14px}.sec-title{font-size:17px}}
 </style>
 </head>
 <body>
