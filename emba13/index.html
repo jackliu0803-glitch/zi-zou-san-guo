@@ -138,6 +138,19 @@ p,.weather,.dim,.small,.packrow span{text-wrap:pretty}
 .brief-row>span:last-child{flex:1;min-width:0}
 .toast{max-width:92vw;text-align:center}
 @media(max-width:430px){.shortcut{font-size:14px}.sec-title{font-size:17px}}
+/* 固定不橫移：根源收斂＋全站防溢出 */
+html,body{overflow-x:hidden;overflow-x:clip;max-width:100%;overscroll-behavior-x:none}
+img{max-width:100%}
+main,.hwrap,.nwrap{width:100%}
+.duo .cell,.shortcuts .shortcut,.names button,.cdcell{min-width:0}
+.listrow>*,.exp>*,.entry>span,.nextstrip>*{min-width:0}
+.listrow b{overflow:hidden;text-overflow:ellipsis}
+.status-chip,.exp .chip,.exp .num{flex:none}
+.btnrow .chip.act{overflow:hidden}
+.sec-title{max-width:100%}
+.dayhead .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.page-head h1{min-width:0}
+.timeline{max-width:100%}
 </style>
 </head>
 <body>
