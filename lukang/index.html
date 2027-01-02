@@ -77,8 +77,8 @@ nav button.on{color:#e0567f;font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#5a3b3b;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 .page{display:none}.page.on{display:block}
-.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.links .go{padding:4px 10px;font-size:13px;border-radius:14px}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.links .go{padding:6px 8px;font-size:13px;border-radius:14px;text-align:center;white-space:nowrap;overflow:hidden}
 .next{text-align:center}
 .next .lb{font-size:13px;color:#a0787f}
 .next .big{font-size:20px;font-weight:800;color:#e0567f;margin:4px 0;overflow-wrap:anywhere}
