@@ -103,6 +103,20 @@ nav button.on{color:#e0567f;font-weight:800}
 .row2 input{margin:0;flex:1;min-width:0}
 .row2 .btn{width:auto;padding:10px 16px}
 .mebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#mask{position:fixed;inset:0;z-index:30;background:rgba(90,59,59,.5);display:none;align-items:center;justify-content:center;padding:16px}
+#mask.show{display:flex}
+#modal{background:#fffdfb;border:3px solid #ffc4d6;border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+#modal h3{margin:0 0 10px;color:#e0567f;overflow-wrap:anywhere}
+#modal label{display:block;font-weight:700;color:#b83a63;font-size:14px;margin:8px 0 4px}
+.stars{display:flex;gap:6px;margin-bottom:6px}
+.stars button{flex:1;border:2px solid #ffc4d6;background:#fff;color:#b83a63;border-radius:12px;padding:8px 0;font-size:14px;font-weight:700}
+.stars button.on{background:#f7729b;color:#fff;border-color:#f7729b}
+#modal .prev{width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin:4px 0;display:block}
+#modal .mb{display:flex;gap:8px;margin-top:12px}
+#modal .mb .btn{flex:1}
+.thumbs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.fnote{font-size:13px;color:#a0787f;margin-top:2px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -186,6 +200,18 @@ nav button.on{color:#e0567f;font-weight:800}
   <button data-t="sum"><span>🏆</span>總覽</button>
   <button data-t="album"><span>📷</span>相簿</button>
 </div></nav>
+<div id="mask"><div id="modal">
+  <h3 id="mTitle"></h3>
+  <label>評分（可不填）</label>
+  <div class="stars" id="mStars"><button type="button" data-r="1">★1</button><button type="button" data-r="2">★2</button><button type="button" data-r="3">★3</button><button type="button" data-r="4">★4</button><button type="button" data-r="5">★5</button></div>
+  <label for="mNote">一句心得（可不填）</label>
+  <input id="mNote" maxlength="60" autocomplete="off">
+  <label for="mFile">照片（可不填，會縮小儲存）</label>
+  <input id="mFile" type="file" accept="image/*">
+  <div id="mPrev"></div>
+  <div class="mb"><button class="btn" id="mOk">蓋章</button><button class="btn ghost" id="mCancel">取消</button></div>
+  <div class="mb" id="mUnRow" style="display:none"><button class="btn ghost" id="mUn">取消蓋章</button></div>
+</div></div>
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -351,10 +377,7 @@ function renderPass(){
 $('#passBody').addEventListener('click',e=>{
   if(!me)return;
   const b=e.target.closest('[data-shop]');
-  if(b){const shop=b.dataset.shop;
-    return once(async()=>{const ex=myStamp(shop,me);
-      if(ex.length){for(const v of ex)await softDel(v.id);toast('已取消蓋章')}
-      else{await addItem('vote',me,{shop,type:'stamp'});toast('蓋章成功 🎉')}})}
+  if(b)return openModal(b.dataset.shop);
   if(e.target.closest('#custBtn')){const inp=$('#custIn'),t=inp.value.trim();if(!t)return;
     once(async()=>{
       if(!SHOPS.includes(t)&&!customs().includes(t))await addItem('vote',me,{shop:t,type:'custom'});
@@ -362,7 +385,59 @@ $('#passBody').addEventListener('click',e=>{
       toast('已新增並蓋章 🎉')})}});
 $('#passBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='custIn'){e.preventDefault();$('#custBtn').click()}});
 
+// stamp modal
+let mShop='',mRating=0,mRemovePhoto=false;
+const myPhotos=shop=>live('photo').filter(p=>p.name===me&&p.data&&p.data.dataUrl&&p.data.shop===shop);
+function paintStars(){document.querySelectorAll('#mStars button').forEach(b=>b.classList.toggle('on',+b.dataset.r===mRating))}
+function paintPrev(){
+  const ph=mRemovePhoto?[]:myPhotos(mShop);
+  $('#mPrev').innerHTML=ph.length?'<img class="prev" alt="" src="'+esc(ph[ph.length-1].data.dataUrl)+'"><a id="mRmPh" style="color:#e0567f;font-size:13px;text-decoration:underline;cursor:pointer">移除照片</a>':'';
+}
+function openModal(shop){
+  mShop=shop;mRemovePhoto=false;
+  const ex=myStamp(shop,me),d=ex.length?ex[ex.length-1].data:{};
+  mRating=+d.rating||0;
+  $('#mTitle').textContent=shop;
+  $('#mNote').value=d.note||'';$('#mFile').value='';
+  $('#mOk').textContent=ex.length?'儲存':'蓋章';
+  $('#mUnRow').style.display=ex.length?'flex':'none';
+  paintStars();paintPrev();
+  $('#mask').classList.add('show');
+}
+function closeModal(){$('#mask').classList.remove('show');mShop=''}
+$('#mStars').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;
+  const r=+b.dataset.r;mRating=mRating===r?0:r;paintStars()});
+$('#mPrev').addEventListener('click',e=>{if(e.target.id==='mRmPh'){mRemovePhoto=true;paintPrev()}});
+$('#mCancel').addEventListener('click',closeModal);
+$('#mask').addEventListener('click',e=>{if(e.target.id==='mask')closeModal()});
+$('#mOk').addEventListener('click',()=>{if(!me||!mShop)return;
+  const shop=mShop,rating=mRating,note=$('#mNote').value.trim(),f=$('#mFile').files[0];
+  once(async()=>{
+    const data={shop,type:'stamp'};if(rating)data.rating=rating;if(note)data.note=note;
+    const ex=myStamp(shop,me);
+    if(ex.length){await col.doc(ex[0].id).update({data});for(const v of ex.slice(1))await softDel(v.id)}
+    else await addItem('vote',me,data);
+    if(f||mRemovePhoto){
+      const url=f?await compress(f):null;
+      for(const p of myPhotos(shop))await softDel(p.id);
+      if(url)await addItem('photo',me,{dataUrl:url,shop});
+    }
+    closeModal();toast(ex.length?'已更新 ✓':'蓋章成功 🎉')})});
+$('#mUn').addEventListener('click',()=>{if(!me||!mShop)return;const shop=mShop;
+  once(async()=>{for(const v of myStamp(shop,me))await softDel(v.id);
+    for(const p of myPhotos(shop))await softDel(p.id);
+    closeModal();toast('已取消蓋章')})});
+
 // summary
+function foodRow(f){
+  const st=stamps().filter(v=>v.data.shop===f&&members().some(m=>m.name===v.name));
+  const who=uniq(st.map(v=>v.name)),rs=st.map(v=>+v.data.rating).filter(r=>r>0);
+  const avg=rs.length?' ⭐'+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):'';
+  const notes=st.filter(v=>v.data.note).map(v=>'<div class="fnote">'+esc(v.name)+'：'+esc(v.data.note)+'</div>').join('');
+  const ph=live('photo').filter(p=>p.data&&p.data.dataUrl&&p.data.shop===f);
+  return '<div class="kv" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(lbl(f))+avg+'</span><b>'+who.length+' 人</b></div>'
+    +'<div class="fnote">蓋章：'+who.map(esc).join('、')+'</div>'+notes
+    +(ph.length?'<div class="thumbs">'+ph.map(p=>'<img loading="lazy" alt="" src="'+esc(p.data.dataUrl)+'">').join('')+'</div>':'')+'</div>'}
 function renderSum(){
   const ms=members(),cnt={};ms.forEach(m=>{const k=(m.data&&m.data.breakfast)||'';cnt[k]=(cnt[k]||0)+1});
   const here=uniq(arrivedAt(POINTS[0]).map(c=>c.name)).filter(n=>ms.some(m=>m.name===n)).length;
@@ -377,7 +452,7 @@ function renderSum(){
   $('#sumBody').innerHTML='<div class="count">全團吃了 '+foods.length+' 種美食，蓋了 '+tot+' 個章！</div>'
     +'<div class="sub2">🏆 集章王</div>'+(rankL.length?rankL.map(([n,c],i)=>{if(c!==prev){rk=i+1;prev=c}
       return '<div class="kv"><span>'+(medal[rk-1]||rk+'.')+' '+esc(n)+'</span><b>'+c+' 章</b></div>'}).join(''):'<div class="empty">還沒有人蓋章</div>')
-    +'<div class="sub2">🍽️ 全團美食清單</div>'+(foods.length?foods.map(f=>'<div class="kv"><span>'+esc(lbl(f))+'</span><b>'+foodCnt[f]+' 人</b></div>').join(''):'<div class="empty">還沒有人蓋章，出發後吃了什麼就蓋什麼！</div>')
+    +'<div class="sub2">🍽️ 全團美食清單</div>'+(foods.length?foods.map(foodRow).join(''):'<div class="empty">還沒有人蓋章，出發後吃了什麼就蓋什麼！</div>')
     +'<div class="sub2">早餐分組</div>'+GROUPS.map(([k,l])=>'<div class="kv"><span>'+esc(l)+'：'+(cnt[k]||0)+' 人</span></div>').join('')
     +'<div class="sub2">集合狀態（'+esc(POINTS[0])+'）</div><div class="kv"><span>已到 '+here+' / '+ms.length+' 人</span></div>';
 }
