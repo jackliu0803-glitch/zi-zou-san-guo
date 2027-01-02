@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>傳奇夢幻1314｜彰化鹿港小旅行</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden;max-width:100%}
+body{background:#fffaf0;background-image:radial-gradient(#ffe9a8 2px,transparent 2.5px);background-size:22px 22px;color:#5a3b3b;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overscroll-behavior-x:none}
+#wrap{max-width:480px;margin:0 auto;padding:16px 14px calc(88px + env(safe-area-inset-bottom))}
+header{text-align:center;padding:8px 0 4px}
+header .brand{font-size:28px;font-weight:800;color:#e0567f;letter-spacing:2px}
+header h1{margin:4px 0;font-size:22px;color:#7a3b4b}
+header .date{display:inline-block;background:#ffd6e2;color:#b83a63;border-radius:20px;padding:3px 14px;font-weight:700;margin:4px 0}
+header .sub{color:#a0787f;font-size:14px}
+.status{font-size:12px;text-align:center;margin:6px 0;color:#999}
+.status.ok{color:#2e9d5b}.status.err{color:#d33}
+.card{background:#fff;border:2px solid #ffc4d6;border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 0 #ffd6e2}
+.card h2{margin:0 0 10px;font-size:18px;color:#e0567f}
+input,select{width:100%;font:inherit;padding:11px 12px;border:2px solid #ffc4d6;border-radius:12px;background:#fffdfb;color:inherit;margin-bottom:10px}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;background:#f7729b;color:#fff;border:0;border-radius:14px;padding:12px;font-weight:700;box-shadow:0 3px 0 #d9527d}
+.btn:disabled{background:#e6c9d1;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:#fff;color:#e0567f;border:2px solid #f7729b;box-shadow:none}
+.btn.sm{width:auto;padding:8px 14px;font-size:14px}
+.hint{font-size:13px;color:#b0767f;margin:6px 0}
+.err-msg{background:#ffe3e3;color:#c22;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;display:none}
+.stop{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #ffd6e2}
+.stop:last-child{border:0}
+.time{font-weight:800;color:#e0567f;width:48px;flex:none;font-size:14px}
+.stop .info{flex:1;min-width:0}
+.stop .t{font-weight:700;overflow-wrap:anywhere}
+.stop .d{font-size:13px;color:#a0787f}
+.tag{display:inline-block;font-size:11px;background:#fff1b8;color:#9a6b00;border-radius:8px;padding:1px 7px;margin-left:4px;vertical-align:middle}
+.ck{width:46px;height:46px;border-radius:50%;border:2px solid #f7729b;background:#fff;color:#f7729b;font-weight:800;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.1;padding:0}
+.ck.done{background:#f7729b;color:#fff}
+.ck:disabled{border-color:#e6c9d1;color:#ccc;cursor:not-allowed}
+.ck b{font-size:14px}
+.vote{display:block;width:100%;text-align:left;background:#fff8fa;border:2px solid #ffc4d6;border-radius:12px;padding:10px;margin-bottom:8px;color:inherit}
+.vote.mine{background:#ffe3ec;border-color:#f7729b}
+.vote:disabled{opacity:.6;cursor:not-allowed}
+.vote .row{display:flex;justify-content:space-between;font-weight:700}
+.vote .who{font-size:12px;color:#a0787f;margin-top:3px;overflow-wrap:anywhere}
+.bar{height:6px;background:#ffe3ec;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:#f7729b}
+.chip{display:inline-block;background:#ffe3ec;color:#b83a63;border-radius:14px;padding:3px 10px;margin:3px 3px 0 0;font-size:14px}
+.empty{color:#c9a9b0;font-size:14px}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stamp{aspect-ratio:1;border-radius:50%;border:3px dashed #e6c9d1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:12px;color:#c9a9b0;padding:4px;font-weight:700}
+.stamp.on{border:3px solid #f7729b;background:#ffe3ec;color:#e0567f;transform:rotate(-6deg)}
+.stamp span{font-size:22px}
+.count{text-align:center;font-size:22px;font-weight:800;color:#e0567f;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:#ffe3ec;border-radius:14px;padding:12px 4px;text-align:center}
+.stats b{display:block;font-size:24px;color:#e0567f}
+.stats small{color:#a0787f}
+.rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #ffd6e2}
+.rank:last-child{border:0}
+.rank .n{width:26px;height:26px;border-radius:50%;background:#ffd6e2;color:#b83a63;font-weight:800;text-align:center;line-height:26px;flex:none}
+.rank .nm{flex:1;overflow-wrap:anywhere}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.photos figure{margin:0;background:#fff8fa;border-radius:12px;overflow:hidden;border:2px solid #ffd6e2}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.photos figcaption{font-size:12px;padding:4px 8px;color:#a0787f;display:flex;justify-content:space-between;gap:4px}
+.photos figcaption a{color:#e0567f;cursor:pointer}
+.go{display:inline-block;text-decoration:none;background:#f7729b;color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px;flex:none}
+.me{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.me a{color:#a0787f;font-size:13px;text-decoration:underline;cursor:pointer;flex:none}
+footer{text-align:center;color:#c9a9b0;font-size:13px;margin:20px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:2px solid #ffc4d6;padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:480px;margin:0 auto;display:flex}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;color:#b09aa0;font-size:12px;min-width:0}
+nav button span{display:block;font-size:20px}
+nav button.on{color:#e0567f;font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#5a3b3b;color:#fff;padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+.page{display:none}.page.on{display:block}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header>
+  <div class="brand">傳奇夢幻1314</div>
+  <h1>彰化鹿港小旅行</h1>
+  <div class="date">2027/1/6（三）</div>
+  <div class="sub">美食散步團</div>
+</header>
+<div id="status" class="status">連線中…</div>
+<div id="errbox" class="err-msg"></div>
+
+<div class="card" id="joinCard">
+  <h2>✿ 加入這團</h2>
+  <div id="joinForm">
+    <input id="nameIn" maxlength="20" placeholder="你的名字或暱稱" autocomplete="off">
+    <select id="bfIn">
+      <option value="A">A｜魚市爌肉飯</option>
+      <option value="B">B｜永和豆漿大王</option>
+      <option value="都想吃">都想吃</option>
+    </select>
+    <button class="btn" id="joinBtn" disabled>加入</button>
+  </div>
+  <div id="joined" class="me" style="display:none"><div>👋 嗨，<b id="meName"></b>！早餐：<span id="meBf"></span></div><a id="leaveLink">換人</a></div>
+</div>
+
+<section class="page on" id="p-plan">
+  <div class="card"><h2>✿ 今日行程</h2><div id="stops"></div><div class="hint" id="needJoin1"></div></div>
+  <div class="card"><h2>✿ 餐廳投票</h2><div class="hint">午餐想吃哪一個？（單選，可改票）</div><div id="votes"></div></div>
+</section>
+
+<section class="page" id="p-group">
+  <div class="card"><h2>✿ 早餐分組</h2><div id="groups"></div></div>
+</section>
+
+<section class="page" id="p-meet">
+  <div class="card"><h2>✿ 集合地點</h2>
+    <div class="stop"><div class="time">07:00</div><div class="info"><div class="t">彰化車站</div><div class="d">集合・準時出發</div></div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E5%BD%B0%E5%8C%96%E8%BB%8A%E7%AB%99">導航</a></div>
+    <div class="stop"><div class="time">09:30</div><div class="info"><div class="t">鹿港老街入口</div><div class="d">集合</div></div><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E6%B8%AF%E8%80%81%E8%A1%97">導航</a></div>
+  </div>
+</section>
+
+<section class="page" id="p-pass">
+  <div class="card"><h2>✿ 旅行護照</h2><div class="count" id="passCount">0 / 6</div><div class="grid6" id="stamps"></div><div class="hint" id="needJoin2"></div></div>
+</section>
+
+<section class="page" id="p-sum">
+  <div class="card"><h2>✿ 旅行總覽</h2><div class="stats"><div><b id="sM">0</b><small>已加入</small></div><div><b id="sC">0</b><small>打卡次數</small></div><div><b id="sP">0</b><small>照片張數</small></div></div></div>
+  <div class="card"><h2>🏆 排行榜</h2><div id="rank"></div></div>
+</section>
+
+<section class="page" id="p-album">
+  <div class="card"><h2>✿ 旅行相簿</h2>
+    <input type="file" id="fileIn" accept="image/*" multiple style="display:none">
+    <button class="btn" id="upBtn">📷 上傳照片</button>
+    <div class="hint" id="needJoin3"></div>
+    <button class="btn ghost" id="exportBtn" style="margin-top:8px">⬇ 匯出相簿</button>
+    <div class="photos" id="photos"></div>
+  </div>
+</section>
+
+<footer>傳奇夢幻1314・彰化鹿港小旅行</footer>
+</div>
+
+<nav><div id="tabs">
+  <button data-t="plan" class="on"><span>🗓</span>行程</button>
+  <button data-t="group"><span>👥</span>分組</button>
+  <button data-t="meet"><span>📍</span>集合</button>
+  <button data-t="pass"><span>🎫</span>護照</button>
+  <button data-t="sum"><span>📊</span>總覽</button>
+  <button data-t="album"><span>🖼</span>相簿</button>
+</div></nav>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={"apiKey": "AIzaSyAwWbzkaa4NhnLXtd5qiUuaLm-2aDhbEfA", "appId": "1:760841419598:web:312cf175d36f9f74c8fc1f", "authDomain": "emba13-trip-2027.firebaseapp.com", "messagingSenderId": "760841419598", "projectId": "emba13-trip-2027", "storageBucket": "emba13-trip-2027.firebasestorage.app"};
+const TRIP='lukang1314';
+const STOPS=[
+ {t:'07:00',n:'彰化車站集合',d:'準時出發・自強號',k:'交通',s:'彰化車站'},
+ {t:'08:30',n:'魚市爌肉飯／永和豆漿大王',d:'早餐自由選・兩家在對面',k:'早餐',s:'早餐'},
+ {t:'09:30',n:'鹿港老街',d:'散步拍照・買伴手禮',k:'景點',s:'鹿港老街'},
+ {t:'10:30',n:'鹿港天后宮',d:'拜拜求平安',k:'景點',s:'鹿港天后宮'},
+ {t:'11:30',n:'阿振肉包',d:'排隊名店・現蒸出爐',k:'美食',s:'阿振肉包'},
+ {t:'12:30',n:'鹿港第一市場',d:'午餐小吃巡禮',k:'午餐',s:'鹿港第一市場'},
+ {t:'13:30',n:'摸乳巷',d:'打卡拍照',k:'景點',s:'摸乳巷'},
+ {t:'14:00',n:'九曲巷',d:'古巷散步',k:'景點',s:'九曲巷'},
+ {t:'15:00',n:'彰化車站',d:'賦歸・平安回家',k:'交通',s:'賦歸彰化車站'}
+];
+// 護照6格 -> 對應打卡站名
+const PASS=[['彰化車站','彰化車站'],['魚市爌肉飯','早餐'],['鹿港老街','鹿港老街'],['鹿港天后宮','鹿港天后宮'],['阿振肉包','阿振肉包'],['摸乳巷','摸乳巷']];
+const CHOICES=['鹿港第一市場小吃','阿振肉包','蚵仔煎','麵線糊'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items=[],me=localStorage.getItem('lk1314_name')||'',ready=false,db=null,col=null;
+
+function showErr(m){const e=$('#errbox');e.textContent=m;e.style.display='block'}
+function clearErr(){$('#errbox').style.display='none'}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+function setStatus(t,c){const s=$('#status');s.textContent=t;s.className='status '+(c||'')}
+
+try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  col=db.collection('trips/'+TRIP+'/items');
+  col.onSnapshot(s=>{
+    items=s.docs.map(d=>({id:d.id,...d.data()}));
+    ready=true;setStatus('已連線 ✓','ok');clearErr();render();
+  },e=>{setStatus('連線失敗','err');showErr('讀取失敗：'+e.message)});
+}catch(e){setStatus('連線失敗','err');showErr('Firebase 初始化失敗：'+e.message)}
+setTimeout(()=>{if(!ready&&$('#status').textContent==='連線中…')setStatus('連線中…（網路較慢）')},6000);
+
+const live=k=>items.filter(i=>i.kind===k&&!i.deleted);
+const members=()=>{const seen=new Set(),out=[];live('member').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(m=>{if(!seen.has(m.name)){seen.add(m.name);out.push(m)}});return out};
+const myMember=()=>members().find(m=>m.name===me);
+const joined=()=>!!me&&(!ready||!!myMember()||true)&&!!me;
+
+async function addItem(kind,name,data){
+  if(!col)throw new Error('尚未連線');
+  return col.add({kind,name,data:data||{},createdAt:Date.now(),deleted:false});
+}
+async function softDel(id){return col.doc(id).update({deleted:true})}
+async function guard(fn){try{await fn();clearErr()}catch(e){showErr('寫入失敗：'+(e.code?e.code+' - ':'')+e.message+'（可能是 Firestore 規則不允許寫入）');toast('操作失敗')}}
+
+// join
+const nameIn=$('#nameIn');
+nameIn.addEventListener('input',()=>{$('#joinBtn').disabled=!nameIn.value.trim()});
+$('#joinBtn').addEventListener('click',()=>guard(async()=>{
+  const n=nameIn.value.trim();if(!n)return;
+  const bf=$('#bfIn').value;
+  const ex=members().find(m=>m.name===n);
+  if(!ex)await addItem('member',n,{breakfast:bf});
+  me=n;localStorage.setItem('lk1314_name',n);toast('已加入 🎉');render();
+}));
+$('#leaveLink').addEventListener('click',()=>{if(confirm('切換成其他人？（不會刪除已加入的資料）')){me='';localStorage.removeItem('lk1314_name');nameIn.value='';$('#joinBtn').disabled=true;render()}});
+
+// tabs
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.t));
+  window.scrollTo(0,0)});
+
+function render(){
+  const ms=members(),mm=myMember(),isIn=!!me;
+  $('#joinForm').style.display=isIn?'none':'block';
+  $('#joined').style.display=isIn?'flex':'none';
+  if(isIn){$('#meName').textContent=me;$('#meBf').textContent=mm?(mm.data?.breakfast||'—'):'（同步中）'}
+  const nj=isIn?'':'請先在上方「加入這團」才能使用此功能';
+  ['#needJoin1','#needJoin2','#needJoin3'].forEach(s=>$(s).textContent=nj);
+  const cks=live('checkin'),vts=live('vote'),phs=live('photo');
+
+  // stops
+  $('#stops').innerHTML=STOPS.map((s,i)=>{
+    const who=cks.filter(c=>c.data?.station===s.s);
+    const mine=who.some(c=>c.name===me);
+    return `<div class="stop"><div class="time">${s.t}</div><div class="info"><div class="t">${i+1}. ${esc(s.n)}<span class="tag">${s.k}</span></div><div class="d">${esc(s.d)}</div></div>
+    <button class="ck ${mine?'done':''}" data-s="${esc(s.s)}" ${isIn?'':'disabled title="請先加入"'}>${mine?'✓':'打卡'}<b>${who.length}</b></button></div>`}).join('');
+
+  // votes
+  const total=vts.length;
+  $('#votes').innerHTML=CHOICES.map(c=>{
+    const vs=vts.filter(v=>v.data?.choice===c);const mine=vs.some(v=>v.name===me);
+    return `<button class="vote ${mine?'mine':''}" data-c="${esc(c)}" ${isIn?'':'disabled'}><div class="row"><span>${mine?'✓ ':''}${esc(c)}</span><span>${vs.length} 票</span></div>
+    <div class="bar"><i style="width:${total?vs.length/total*100:0}%"></i></div>
+    <div class="who">${vs.length?vs.map(v=>esc(v.name)).join('、'):'尚無人投票'}</div></button>`}).join('');
+
+  // groups
+  const grp=[['A','A 組｜魚市爌肉飯'],['B','B 組｜永和豆漿大王'],['都想吃','都想吃']];
+  $('#groups').innerHTML=grp.map(([k,l])=>{const g=ms.filter(m=>(m.data?.breakfast||'都想吃')===k);
+    return `<div style="margin-bottom:14px"><b>${l}</b>　<span class="tag">${g.length} 人</span><div>${g.length?g.map(m=>`<span class="chip">${esc(m.name)}</span>`).join(''):'<span class="empty">尚無成員</span>'}</div></div>`}).join('');
+
+  // passport
+  const mine=new Set(cks.filter(c=>c.name===me).map(c=>c.data?.station));
+  let n=0;
+  $('#stamps').innerHTML=PASS.map(([l,s])=>{const on=mine.has(s);if(on)n++;return `<div class="stamp ${on?'on':''}"><span>${on?'🌸':'○'}</span>${esc(l)}</div>`}).join('');
+  $('#passCount').textContent=n+' / 6';
+
+  // summary
+  $('#sM').textContent=ms.length;$('#sC').textContent=cks.length;$('#sP').textContent=phs.length;
+  const rk=ms.map(m=>({name:m.name,c:cks.filter(c=>c.name===m.name).length})).sort((a,b)=>b.c-a.c);
+  $('#rank').innerHTML=rk.length?rk.map((r,i)=>`<div class="rank"><div class="n">${i+1}</div><div class="nm">${esc(r.name)}</div><b>${r.c} 站</b></div>`).join(''):'<div class="empty">還沒有人加入</div>';
+
+  // album
+  $('#upBtn').disabled=!isIn;
+  const sorted=phs.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('#photos').innerHTML=sorted.length?sorted.map(p=>`<figure><img loading="lazy" src="${esc(p.data?.dataUrl)}" alt=""><figcaption><span>${esc(p.name)}</span>${p.name===me?`<a data-del="${p.id}">刪除</a>`:''}</figcaption></figure>`).join(''):'<div class="empty" style="grid-column:1/-1">還沒有照片</div>';
+}
+
+$('#stops').addEventListener('click',e=>{const b=e.target.closest('.ck');if(!b||b.disabled)return;
+  const s=b.dataset.s;
+  guard(async()=>{
+    const ex=live('checkin').filter(c=>c.name===me&&c.data?.station===s);
+    if(ex.length){for(const c of ex)await softDel(c.id);toast('已取消打卡')}
+    else{await addItem('checkin',me,{station:s});toast('打卡成功 ✓')}
+  })});
+$('#votes').addEventListener('click',e=>{const b=e.target.closest('.vote');if(!b||b.disabled)return;
+  const c=b.dataset.c;
+  guard(async()=>{
+    const old=live('vote').filter(v=>v.name===me);
+    if(old.some(v=>v.data?.choice===c))return;
+    for(const v of old)await softDel(v.id);
+    await addItem('vote',me,{choice:c});toast('已投票 ✓')
+  })});
+
+// photos
+$('#upBtn').addEventListener('click',()=>{if(!me){toast('請先加入這團');return}$('#fileIn').click()});
+function compress(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{URL.revokeObjectURL(u);
+    let w=Math.min(1200,img.width),q=.82,out;
+    for(let i=0;i<8;i++){
+      const h=Math.round(img.height*w/img.width);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      out=cv.toDataURL('image/jpeg',q);
+      if(out.length*3/4<=700*1024)return res(out);
+      q>.5?q-=.12:w=Math.round(w*.8);
+    }
+    rej(new Error('照片太大無法壓縮到 700KB 以下'))};
+  img.onerror=()=>rej(new Error('無法讀取圖片'));img.src=u})}
+$('#fileIn').addEventListener('change',async e=>{
+  const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  toast('上傳中…');
+  await guard(async()=>{for(const f of fs){const d=await compress(f);await addItem('photo',me,{dataUrl:d})}toast('上傳完成 📷')})});
+$('#photos').addEventListener('click',e=>{const a=e.target.closest('[data-del]');if(!a)return;
+  if(confirm('刪除這張照片？'))guard(()=>softDel(a.dataset.del))});
+$('#exportBtn').addEventListener('click',async()=>{
+  const ps=live('photo');if(!ps.length){toast('還沒有照片可匯出');return}
+  toast('開始下載 '+ps.length+' 張…');
+  for(let i=0;i<ps.length;i++){
+    const a=document.createElement('a');a.href=ps[i].data.dataUrl;
+    a.download='lukang1314_'+String(i+1).padStart(2,'0')+'_'+ps[i].name+'.jpg';
+    document.body.appendChild(a);a.click();a.remove();
+    await new Promise(r=>setTimeout(r,350));
+  }
+});
+
+if(me){nameIn.value=me}
+render();
+</script>
+</body>
+</html>
