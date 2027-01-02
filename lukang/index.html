@@ -180,6 +180,10 @@ nav button.on{color:#e0567f;font-weight:800}
 <section class="page" id="p-album">
   <div class="card"><h2>✿ 相簿</h2>
     <div class="hint" id="albumHint"></div>
+    <h3 style="margin:12px 0 0">🍽️ 美食照片</h3>
+    <div class="hint" id="noFood" style="display:none">還沒有美食照片，護照蓋章時可附上照片。</div>
+    <div class="photos" id="foodPhotos"></div>
+    <h3 style="margin:16px 0 0">📷 合照</h3>
     <input type="file" id="fileIn" accept="image/*" multiple style="display:none">
     <button class="btn" id="upBtn" style="display:none">+ 新增照片</button>
     <div class="hint" id="noPhoto" style="display:none">還沒有照片，拍到好吃的就上傳吧！</div>
@@ -484,11 +488,13 @@ $('#cmBtn').addEventListener('click',()=>{const t=$('#cmIn').value.trim();if(!t|
 $('#cmIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#cmBtn').click()}});
 function renderAlbum(){
   const all=live('photo').sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  const phs=all.filter(p=>p.data&&p.data.dataUrl),cms=all.filter(p=>!(p.data&&p.data.dataUrl)&&p.data&&p.data.text);
+  const phs=all.filter(p=>p.data&&p.data.dataUrl&&!p.data.shop),foods=all.filter(p=>p.data&&p.data.dataUrl&&p.data.shop),cms=all.filter(p=>!(p.data&&p.data.dataUrl)&&p.data&&p.data.text);
   $('#albumHint').textContent=me?'':'先在上方加入，就能新增照片與留言。';
   $('#upBtn').style.display=me?'block':'none';
   $('#cmForm').style.display=me?'flex':'none';
   $('#noPhoto').style.display=phs.length?'none':'block';
+  $('#noFood').style.display=foods.length?'none':'block';
+  $('#foodPhotos').innerHTML=foods.map(p=>'<figure><img loading="lazy" src="'+esc(p.data.dataUrl)+'" alt=""><figcaption><span>'+esc(p.name)+'</span><span>'+esc(p.data.shop)+'</span></figcaption></figure>').join('');
   $('#photos').innerHTML=phs.map(p=>'<figure><img loading="lazy" src="'+esc(p.data.dataUrl)+'" alt=""><figcaption><span>'+esc(p.name)+'</span>'
     +(p.name===me?'<a data-del="'+esc(p.id)+'">刪除</a>':'')+'</figcaption></figure>').join('');
   $('#cmList').innerHTML=cms.map(c=>'<div class="cm"><b>'+esc(c.name)+'</b>　'+esc(c.data.text)+'</div>').join('');
